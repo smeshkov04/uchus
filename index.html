@@ -1,0 +1,2905 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Учусь! — Карточки и практика</title>
+  <meta name="theme-color" content="#28685b" />
+  <style>
+    :root {
+      --bg-paper: #F6F4EE;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFECE3;
+      --bg-code: #F1F4F9;
+      --ink-primary: #151821;
+      --ink-secondary: #3F4654;
+      --ink-muted: #687082;
+      --border-soft: #DCD7C9;
+      --border-strong: #B9B2A0;
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --accent-soft: #DBEAFE;
+      --ok: #0F766E;
+      --ok-bg: #CCFBF1;
+      --ok-border: #5EEAD4;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+      --err: #B91C1C;
+      --err-bg: #FEE2E2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 8px 24px rgba(21, 24, 33, 0.06), 0 1px 3px rgba(21, 24, 33, 0.04);
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .lab-header {
+      background-color: var(--bg-surface);
+      background-image:
+        linear-gradient(to right, rgba(29, 78, 216, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 1.15rem 1.25rem 0;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .top-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .badges-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.34rem 0.75rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .model-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.34rem 0.75rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hero-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding: 1.15rem 0 1.15rem;
+    }
+
+    .subject-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin: 0 0 0.3rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.45rem, 3vw, 2.1rem);
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    .meta-pill {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    .tab-btn:focus-visible,
+    .flashcard-stage:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .btn-ok:hover:not(:disabled) { background: #99F6E4; }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .btn-warn:hover:not(:disabled) { background: #FDE68A; }
+
+    .btn-sm { padding: 0.4rem 0.78rem; font-size: 0.84rem; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-top: 0.25rem;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 0.72rem 1.1rem;
+      font-size: 0.94rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      white-space: nowrap;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-primary);
+      background: rgba(239, 236, 227, 0.6);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg-paper);
+      color: var(--accent);
+      border-color: var(--border-soft);
+      border-bottom: 2px solid var(--bg-paper);
+    }
+
+    main.container { padding: 1.5rem 1.25rem 3rem; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1 1 240px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--ok);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* Flashcards */
+    .flashcard-stage {
+      width: 100%;
+      min-height: 280px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 1rem;
+      transition: border-color 0.18s ease;
+    }
+
+    .flashcard-stage:hover { border-color: var(--accent); }
+    .flashcard-stage.is-back { background: #FCFDFD; border-color: var(--ok); }
+
+    .card-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .card-tag {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .card-side-pill {
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+    }
+    .side-front { background: var(--accent-soft); color: var(--accent-hover); }
+    .side-back { background: var(--ok-bg); color: var(--ok); }
+
+    .card-body-text {
+      font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 1.45rem 0;
+      line-height: 1.45;
+    }
+    .flashcard-stage.is-back .card-body-text { font-weight: 500; }
+
+    .card-hint-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-top: 1px dashed var(--border-soft);
+      padding-top: 0.75rem;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 0.1rem 0.4rem;
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .card-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-status-chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+    .chip-known { background: var(--ok-bg); color: var(--ok); }
+    .chip-repeat { background: var(--warn-bg); color: var(--warn); }
+
+    /* Quiz */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 0.2rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+    }
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      border-radius: 6px;
+      color: var(--ink-secondary);
+    }
+    .mode-switch button.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .score-banner {
+      background: var(--bg-surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+    .score-banner.pass { border-color: var(--ok); background: #F0FDFA; }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .q-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: 0 2px 8px rgba(21, 24, 33, 0.03);
+    }
+    .q-card.state-correct { border-left: 5px solid var(--ok); }
+    .q-card.state-wrong { border-left: 5px solid var(--err); }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+    .q-num {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .q-topic {
+      font-size: 0.8rem;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .q-prompt {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 0 0 1rem;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 0.72rem 0.95rem;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 0.95rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #F8FAFC; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: #064E3B; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--err); background: var(--err-bg); color: #7F1D1D; }
+
+    .opt-letter {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      min-width: 1.4rem;
+      color: var(--ink-muted);
+    }
+
+    .numeric-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .numeric-input {
+      width: 170px;
+      padding: 0.6rem 0.8rem;
+      font-size: 1rem;
+      font-family: var(--font-mono);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+    .unit-label {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .input-error-msg {
+      width: 100%;
+      font-size: 0.83rem;
+      color: var(--err);
+      margin-top: 0.25rem;
+    }
+
+    .explanation-box {
+      margin-top: 1rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-code);
+      border: 1px solid #CBD5E1;
+      font-size: 0.93rem;
+    }
+    .verdict-tag {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+    }
+    .verdict-ok { background: var(--ok-bg); color: var(--ok); }
+    .verdict-err { background: var(--err-bg); color: var(--err); }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .formula-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+    }
+    .formula-card h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .formula-display {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      background: var(--bg-code);
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      margin-bottom: 0.6rem;
+      border-left: 3px solid var(--accent);
+    }
+    .formula-note { margin: 0; font-size: 0.9rem; color: var(--ink-secondary); }
+
+    /* Inline Human Verification Panel (Tab 4 when local) */
+    .review-item {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin-bottom: 0.85rem;
+    }
+    .review-item.edited { border-color: var(--ok); background: #F8FFFE; }
+    .review-field { margin-bottom: 0.6rem; }
+    .review-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 0.25rem;
+    }
+    .review-field input, .review-field textarea, .review-field select {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    /* Upload & Local Qwen Generation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--accent);
+      background: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      margin-bottom: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .dropzone:hover, .dropzone.drag-over { background: var(--accent-soft); border-style: solid; }
+    .thumb-strip { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .thumb-strip img { height:76px; width:auto; border-radius:6px; border:1px solid var(--border-soft); object-fit:cover; background:#fff; }
+
+    .conspect-textarea {
+      width: 100%;
+      min-height: 165px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      resize: vertical;
+    }
+
+    .gen-progress-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-code);
+      border: 1px solid #93C5FD;
+    }
+    .gen-progress-box.active { display: block; }
+
+    .gen-bar-track {
+      height: 12px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.55rem 0;
+    }
+    .gen-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .status-msg {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      display: none;
+    }
+    .status-msg.err { display: block; background: var(--err-bg); color: var(--err); }
+    .status-msg.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+
+    footer.lab-footer {
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      padding: 1.25rem;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .nav-tabs { flex-wrap: wrap; overflow: visible; padding-bottom: 0.65rem; }
+      .tab-btn {
+        flex: 1 1 auto;
+        text-align: center;
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-sm);
+        padding: 0.52rem 0.7rem;
+        font-size: 0.85rem;
+        margin-bottom: 0;
+      }
+      .tab-btn[aria-selected="true"] {
+        background: var(--accent);
+        color: #FFFFFF;
+        border-color: var(--accent);
+      }
+      .flashcard-stage { padding: 1.25rem; min-height: 240px; }
+      .card-controls { flex-direction: column; align-items: stretch; }
+      .card-controls > div { display: flex; justify-content: space-between; gap: 0.5rem; }
+      .card-controls .btn { flex: 1; }
+    }
+    :root { --bg-paper:#f7f8fa; --bg-subtle:#f0f2f5; --border-soft:#e2e5e9; --border-strong:#bdc5cc; --ink-primary:#202c33; --ink-secondary:#52616b; --ink-muted:#75818a; --accent:#28685b; --accent-hover:#1e5147; --accent-soft:#e8f1ed; --radius-sm:6px; --radius-md:9px; --radius-lg:12px; --shadow-card:none; }
+    body { padding-left:222px; color-scheme:light; }
+    input,textarea,select { color:var(--ink-primary); background:var(--bg-surface); }
+    .studio-brand { position:fixed; left:24px; top:29px; width:176px; z-index:2; font-size:17px; font-weight:650; letter-spacing:-.4px; }
+    .studio-brand small { display:block; font-size:11px; color:var(--ink-muted); margin-top:6px; font-weight:400; letter-spacing:1px; text-transform:uppercase; }
+    .studio-brand b { display:inline-grid; place-items:center; background:var(--accent); color:white; width:32px; height:32px; border-radius:8px; margin-right:8px; font-size:14px; }
+    .lab-header { background:var(--bg-surface); padding:24px 40px 0; border-bottom:1px solid var(--border-soft); }
+    .container { max-width:1100px; }
+    .top-strip { border:0; gap:16px; padding-bottom:0; }
+    .badges-left { gap:8px; }
+    .ai-badge,.model-badge { background:transparent; color:var(--ink-muted); padding:0; font-size:11px; font-weight:500; }
+    .model-badge { color:var(--accent); }
+    .ai-badge .dot { width:5px; height:5px; }
+    .top-actions { margin-left:auto; }
+    .hero-row { padding:34px 0 29px; }
+    .hero-title { font-size:clamp(23px,2.1vw,32px); font-weight:600; line-height:1.26; max-width:800px; letter-spacing:-.7px; }
+    .subject-kicker { font:500 11px var(--font-sans); letter-spacing:1.4px; margin-bottom:12px; }
+    .meta-pills { margin-top:18px; gap:18px; }
+    .meta-pill { background:none; border:0; padding:0; font-size:12px; font-weight:400; }
+    .nav-tabs { position:fixed; inset:0 auto 0 0; width:222px; background:#fff; border-right:1px solid var(--border-soft); padding:130px 14px 20px; flex-direction:column; gap:5px; align-items:stretch; z-index:1; overflow:auto; }
+    .tab-btn { border:0; border-radius:7px; margin:0; padding:12px 14px; font-size:13px; font-weight:500; text-align:left; color:var(--ink-secondary); }
+    .tab-btn[aria-selected="true"] { background:var(--accent-soft); color:var(--accent); border:0; }
+    main.container { padding:28px 40px 50px; }
+    .section-bar { padding:0 0 22px; background:none; border:0; box-shadow:none; gap:16px; }
+    .btn { border-radius:6px; box-shadow:none; font-weight:500; font-size:13px; padding:9px 14px; }
+    .btn-sm { font-size:12px; padding:7px 11px; }
+    .btn-primary { background:var(--accent); border-color:var(--accent); }
+    .btn-ok,.btn-warn { background:#fff; border-color:var(--border-soft); }
+    .flashcard-stage { border-radius:12px; min-height:340px; padding:30px 36px; box-shadow:0 3px 14px #202c3305; }
+    .card-body-text { font-size:24px; font-weight:500; line-height:1.55; max-width:760px; margin:30px auto; }
+    .card-tag,.card-side-pill { background:var(--bg-subtle); color:var(--ink-secondary); font-size:11px; font-weight:500; }
+    .card-hint-footer { border-top:1px solid var(--border-soft); font-size:11px; }
+    .q-card,.review-item { border-radius:10px; box-shadow:none; padding:26px; }
+    .q-prompt { font-size:18px; font-weight:500; }
+    .opt-btn { border-radius:7px; box-shadow:none; padding:13px 15px; }
+    .lab-footer { background:none; border-top:1px solid var(--border-soft); font-size:11px; }
+    .footer-inner { padding:15px 40px; }
+    .modal-dialog { max-width:780px; border-radius:12px; padding:28px; max-height:90vh; overflow:auto; }
+    .settings-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0; }
+    .settings-grid label { display:grid; gap:6px; font-size:12px; color:var(--ink-secondary); }
+    .settings-grid input,.settings-grid select { width:100%; min-width:0; padding:10px; background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:6px; color:var(--ink-primary); font:inherit; }
+    .settings-grid .wide { grid-column:1/-1; }
+    .muted-note { color:var(--ink-muted); font-size:12px; line-height:1.6; }
+    .history-row { padding:16px 0; border-bottom:1px solid var(--border-soft); display:flex; justify-content:space-between; gap:20px; }
+    .status-line { min-height:22px; font-size:12px; color:var(--accent); }
+    .source-quote { border-left:2px solid var(--border-strong); padding:8px 14px; margin:12px 0 0; color:var(--ink-secondary); }
+    .models-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:14px; margin-bottom:20px; }
+    .ai-model-card { background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:10px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .ai-model-card.used { border-color:var(--accent); background:#f9fcfa; }
+    .ai-slot-tag { display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--accent); background:var(--accent-soft); padding:3px 8px; border-radius:999px; width:fit-content; }
+    .modality-tag { font-family:var(--font-mono); font-size:11px; color:var(--ink-secondary); background:var(--bg-subtle); padding:2px 7px; border-radius:5px; width:fit-content; }
+    .grounding-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; }
+    .grounding-high { background:var(--ok-bg); color:var(--ok); }
+    .grounding-medium { background:var(--warn-bg); color:var(--warn); }
+    .grounding-low { background:var(--err-bg); color:var(--err); }
+    .audio-overview-box { background:var(--bg-surface); border:1.5px solid var(--accent); border-radius:10px; padding:16px 20px; margin-bottom:18px; display:flex; flex-direction:column; gap:10px; }
+    .audio-overview-box audio { width:100%; height:38px; }
+    .multimodal-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center; }
+    .intake-banner { display:none; margin-bottom:12px; padding:10px 12px; border-radius:8px; background:var(--accent-soft); border:1px solid #b5d5c9; font-size:12.5px; color:var(--ink-primary); }
+    .intake-banner.active { display:block; }
+    .pipeline-mini-steps { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:10px; }
+    .p-step { font-size:11px; padding:6px 8px; border-radius:6px; background:#fff; border:1px solid var(--border-soft); color:var(--ink-muted); text-align:center; font-weight:500; }
+    .p-step.active { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:700; }
+    .p-step.done { border-color:var(--ok); background:var(--ok-bg); color:var(--ok); }
+    .btn-rec-active { background:var(--err-bg) !important; border-color:var(--err) !important; color:var(--err) !important; font-weight:700; }
+    :focus-visible { outline:3px solid #6ba594; outline-offset:3px; }
+    @media(max-width:1000px) { body{padding-left:180px} .nav-tabs{width:180px} .studio-brand{left:18px;width:150px;font-size:14px} .lab-header{padding:22px 24px 0} main.container{padding:24px} .top-actions{margin-left:0} }
+    @media(max-width:700px) { body{padding-left:0} .studio-brand{position:static;width:auto;padding:20px 22px;background:white;border-bottom:1px solid var(--border-soft)} .studio-brand small{display:inline;margin-left:12px} .nav-tabs{position:static;width:auto;flex-direction:row;flex-wrap:wrap;padding:4px 0 14px;border:0;gap:4px} .tab-btn{flex:1 1 auto;padding:10px;text-align:center;border:0} .lab-header{padding:20px 22px 0} .hero-row{padding:25px 0} main.container{padding:22px 16px}.settings-grid{grid-template-columns:1fr}.settings-grid .wide{grid-column:auto}.modal-dialog{padding:20px}.flashcard-stage{padding:22px;min-height:290px}.card-body-text{font-size:20px}.meta-pills{gap:8px 16px}.badges-left{gap:6px}.footer-inner{padding:14px 22px} }
+    :root { --motion-fast:160ms; --motion-normal:280ms; --motion-ease:cubic-bezier(.22,.68,0,1.08); }
+    .studio-brand { display:flex; align-items:center; gap:11px; top:28px; font-size:26px; font-weight:750; letter-spacing:-1.1px; line-height:1; }
+    .brand-mark { width:38px; height:38px; flex:none; border-radius:12px; box-shadow:0 3px 8px #28685b14; }
+    .nav-tabs { padding-top:112px; }
+    .tab-btn { position:relative; transition:background var(--motion-fast),color var(--motion-fast),transform var(--motion-fast); }
+    .tab-btn:hover { background:#f3f6f4; color:var(--accent); transform:translateX(2px); }
+    .tab-btn[aria-selected="true"] { background:var(--accent-soft); }
+    .tab-btn[aria-selected="true"]::before { content:""; position:absolute; left:0; top:12px; bottom:12px; width:3px; border-radius:3px; background:var(--accent); animation:selection-in var(--motion-normal) ease both; }
+    .btn,.opt-btn,.mode-switch button { transition:background-color var(--motion-fast),border-color var(--motion-fast),box-shadow var(--motion-fast),transform var(--motion-fast),color var(--motion-fast); }
+    @media(hover:hover) {
+      .btn:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 3px 9px #202c330a; }
+      .btn-primary:hover:not(:disabled) { box-shadow:0 4px 12px #28685b24; }
+      .opt-btn:hover:not(:disabled) { transform:translateX(2px); }
+      .flashcard-stage:hover { border-color:#a9c5ba; box-shadow:0 8px 26px #203c3008; }
+    }
+    .btn:active:not(:disabled),.opt-btn:active:not(:disabled) { transform:translateY(0) scale(.985); box-shadow:none; }
+    .btn:disabled { cursor:wait; }
+    .panel.active { animation:panel-enter 320ms var(--motion-ease) both; }
+    .flashcard-stage { transition:background-color 260ms,border-color 260ms,box-shadow 260ms; background:#fff; }
+    .flashcard-stage.is-back { background:#f5faf7; border-color:#b5cfc2; }
+    .flashcard-stage:not(.is-back) .card-body-text { animation:card-front-in 250ms ease both; }
+    .flashcard-stage.is-back .card-body-text { animation:card-back-in 250ms ease both; }
+    .card-body-text { text-wrap:pretty; }
+    .card-side-pill,.card-status-chip { transition:background-color var(--motion-fast),color var(--motion-fast); }
+    .explanation-box,.score-banner { animation:feedback-in 240ms ease both; }
+    .modal-backdrop.open { animation:backdrop-in 180ms ease both; backdrop-filter:blur(3px); }
+    .modal-backdrop.open .modal-dialog { animation:dialog-in 280ms var(--motion-ease) both; box-shadow:0 24px 80px #10282025; border:1px solid #dfe7e2; }
+    .modal-dialog h2 { letter-spacing:-.4px; font-weight:650; }
+    .dropzone { border:1px dashed #a9beb4; background:#f8faf9; padding:24px 20px; transition:background var(--motion-fast),border-color var(--motion-fast); }
+    .dropzone:hover { border-color:var(--accent); background:#eef5f1; }
+    .conspect-textarea { border:1px solid var(--border-soft); line-height:1.6; }
+    input,textarea,select { transition:border-color var(--motion-fast),box-shadow var(--motion-fast); }
+    .gen-progress-box { border:1px solid #d4e4dc; background:#f5f9f6; }
+    .gen-bar-fill { position:relative; overflow:hidden; transition:width 500ms ease; }
+    .gen-progress-box.active .gen-bar-fill::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 10%,#ffffff38 48%,transparent 85%); transform:translateX(-100%); animation:progress-light 2s ease-in-out infinite; }
+    .p-step { transition:background-color 250ms,border-color 250ms,color 250ms; }
+    .ai-model-card { transition:border-color 200ms,box-shadow 200ms; }
+    .ai-slot-tag,.modality-tag { font-family:var(--font-sans); font-weight:500; }
+    .grounding-pill { line-height:1.5; }
+    .source-quote { border-color:var(--accent); background:#f4f8f5; border-radius:0 6px 6px 0; }
+    .history-row { animation:feedback-in 240ms ease both; }
+    .lab-footer { color:var(--ink-muted); }
+    .footer-inner > span:first-child { font-weight:650; letter-spacing:-.2px; color:var(--ink-secondary); }
+    .connection-help { margin:16px 0; font-size:12px; color:var(--ink-secondary); }
+    .connection-help summary { cursor:pointer; padding:4px 0; }
+    .connection-help[open] p { animation:feedback-in 200ms ease both; }
+    .demo-showcase { display:none; background:var(--bg-surface); border:1.5px solid #bfd7cc; border-radius:12px; padding:20px 22px; margin-bottom:24px; }
+    .demo-showcase.active { display:block; animation:panel-enter 280ms var(--motion-ease) both; }
+    .demo-case-tabs { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:14px 0 16px; }
+    .demo-case-btn { text-align:left; padding:12px 14px; border-radius:9px; border:1.5px solid var(--border-soft); background:#fafcfb; color:var(--ink-primary); transition:border-color 160ms, background-color 160ms, transform 160ms; display:flex; flex-direction:column; gap:4px; }
+    .demo-case-btn:hover { border-color:#9fc2b4; background:#f2f7f4; transform:translateY(-1px); }
+    .demo-case-btn.active { border-color:var(--accent); background:var(--accent-soft); }
+    .demo-case-kicker { font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.04em; }
+    .demo-case-title { font-size:13.5px; font-weight:650; line-height:1.3; }
+    .demo-case-sub { font-size:11.5px; color:var(--ink-secondary); }
+    .demo-io-grid { display:grid; grid-template-columns:1fr 1.15fr; gap:16px; align-items:stretch; }
+    .io-col { background:#f8faf9; border:1px solid var(--border-soft); border-radius:10px; padding:15px 16px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+    .io-col-head { font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-secondary); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .demo-photo-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+    .demo-photo-card { border:1px solid var(--border-soft); border-radius:8px; overflow:hidden; background:#fff; cursor:zoom-in; padding:0; text-align:left; transition:border-color 160ms, transform 160ms; }
+    .demo-photo-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+    .demo-photo-card img { width:100%; height:148px; object-fit:cover; display:block; }
+    .demo-photo-card span { display:block; padding:5px 7px; font-size:11px; color:var(--ink-secondary); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .raw-source-pre { margin:0; padding:10px 12px; background:#fff; border:1px solid var(--border-soft); border-radius:7px; font-family:var(--font-mono); font-size:11.8px; line-height:1.5; max-height:215px; overflow:auto; white-space:pre-wrap; word-break:break-word; color:var(--ink-primary); }
+    .hitl-box { background:#fff; border:1px solid #cce0d6; border-left:3.5px solid var(--accent); border-radius:7px; padding:10px 12px; font-size:12.5px; line-height:1.5; color:var(--ink-primary); }
+    .raw-ai-diff-note { margin:0 0 10px; padding:8px 11px; border-radius:6px; background:#fffbeb; border:1px solid #fde68a; font-size:12px; color:#92400e; }
+    .lightbox-img { max-width:100%; max-height:74vh; display:block; margin:0 auto; border-radius:8px; border:1px solid var(--border-soft); }
+    @media(max-width:860px) { .demo-case-tabs{grid-template-columns:1fr} .demo-io-grid{grid-template-columns:1fr} }
+    @keyframes panel-enter { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes selection-in { from{opacity:0;transform:scaleY(.5)} to{opacity:1;transform:scaleY(1)} }
+    @keyframes card-front-in { from{opacity:.3;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes card-back-in { from{opacity:.3;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes feedback-in { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes backdrop-in { from{opacity:0} to{opacity:1} }
+    @keyframes dialog-in { from{opacity:0;transform:translateY(14px) scale(.985)} to{opacity:1;transform:translateY(0) scale(1)} }
+    @keyframes progress-light { to{transform:translateX(100%)} }
+    @media(max-width:700px) { .studio-brand{font-size:25px;padding:20px 22px}.nav-tabs{padding-top:4px}.tab-btn[aria-selected="true"]::before{display:none}.pipeline-mini-steps{grid-template-columns:repeat(2,1fr)}.multimodal-bar{gap:7px}.modal-dialog{max-height:92dvh}.modal-backdrop.open{backdrop-filter:none}.card-hint-footer{flex-wrap:wrap;gap:8px} }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}.btn:hover:not(:disabled),.opt-btn:hover:not(:disabled),.tab-btn:hover{transform:none} }
+    @media print { .studio-brand{position:static;padding:0 0 16px}.nav-tabs,.top-actions,.lab-footer{display:none !important}body{padding-left:0}.lab-header,main.container{padding:16px 0}.panel.active{animation:none} }
+  </style>
+</head>
+<body>
+  <div class="studio-brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#28685b"/><path d="M10 12.5c4-1 7 .3 10 2.5 3-2.2 6-3.5 10-2.5v15c-4-1-7 .3-10 2.5-3-2.2-6-3.5-10-2.5z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><path d="M20 15v15" stroke="#fff" stroke-width="1.7"/></svg><span>Учусь!</span></div>
+  <header class="lab-header">
+    <div class="container">
+      <div class="top-strip">
+        <div class="badges-left">
+          <div class="ai-badge" id="aiNoticeBadge">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Создано с помощью ИИ • Требует проверки</span>
+          </div>
+          <div class="model-badge" id="localModelBadge">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="localModelText">Локальная модель</span>
+          </div>
+        </div>
+
+        <div class="top-actions" id="localServerActions">
+          <button type="button" class="btn btn-primary btn-sm" id="openUploadModalBtn">
+            + Создать тренажёр
+          </button>
+          <button type="button" class="btn btn-sm" id="exportHtmlBtn" title="Скачать однотемный тренажёр для ученика">
+            Скачать HTML
+          </button>
+          <button type="button" class="btn btn-sm" id="exportShowcaseBtn" title="Скачать автономный демо-стенд из 3 кейсов для проверяющих">
+            Демо-HTML
+          </button>
+          <button type="button" class="btn btn-sm" id="demoBtn" title="Открыть витрину из 3 реальных конспектов (фото, аудио, текст)">Демо (3 примера)</button>
+          <button type="button" class="btn btn-sm" id="settingsBtn">Настройки ИИ</button>
+        </div>
+      </div>
+
+      <div class="hero-row">
+        <div>
+          <p class="subject-kicker" id="subjectLabel">Физика • 8 класс</p>
+          <h1 class="hero-title" id="topicTitle">Основные положения МКТ и их опытные подтверждения</h1>
+          <div class="meta-pills">
+            <span class="meta-pill" id="timePill">⏱ Тренажёр на 15 минут</span>
+            <span class="meta-pill" id="countsPill">10 карточек • 10 заданий с разбором</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Разделы тренажёра">
+        <button type="button" class="tab-btn" role="tab" id="tabBtnCards" aria-selected="true" aria-controls="panelCards">
+          Карточки · <span id="tabCountCards">10</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtnQuiz" aria-selected="false" aria-controls="panelQuiz">
+          Практика · <span id="tabCountQuiz">10</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtnSummary" aria-selected="false" aria-controls="panelSummary">
+          Конспект
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtnReview" aria-selected="false" aria-controls="panelReview">
+          Редактор · <span id="diffCounterTab">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtnModels" aria-selected="false" aria-controls="panelModels">
+          ИИ-модели
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtnHistory" aria-selected="false" aria-controls="panelHistory">Мой прогресс</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- INTERACTIVE DEMO SHOWCASE: INPUT -> 4 AI MODELS -> VERIFIED TRAINER -->
+    <section id="demoShowcaseSection" class="demo-showcase" aria-label="Демонстрационный стенд: исходные конспекты и результат">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-size:11.5px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.06em;">Демонстрационный стенд для проверяющих · Работает без ключей и установки</div>
+          <h2 style="margin:3px 0 0; font-size:1.15rem;">Что загрузили на вход → Что собрал конвейер из 4 ИИ-моделей</h2>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-sm" id="toggleShowcaseIoBtn">Свернуть исходник</button>
+          <button type="button" class="btn btn-sm" id="closeShowcaseBtn" style="display:none;">✕ Скрыть стенд</button>
+        </div>
+      </div>
+
+      <div class="demo-case-tabs" id="demoCaseTabs" role="tablist" aria-label="Примеры входных конспектов"></div>
+      <div id="demoIoWrapper"></div>
+    </section>
+
+    <!-- PANEL 1: FLASHCARDS -->
+    <section id="panelCards" class="panel active" role="tabpanel" aria-labelledby="tabBtnCards">
+      <div class="section-bar">
+        <div class="progress-wrap">
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="cardsProgressFill"></div>
+          </div>
+          <span class="progress-label" id="cardsProgressText">Усвоено: 0 / 10</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+          <button type="button" class="btn btn-sm" id="filterRepeatBtn" aria-pressed="false">
+            Показать «Повторить» (0)
+          </button>
+          <button type="button" class="btn btn-sm" id="shuffleCardsBtn">Перемешать</button>
+          <button type="button" class="btn btn-sm" id="resetCardsBtn">Сброс</button>
+        </div>
+      </div>
+
+      <div id="flashcardContainer">
+        <div class="flashcard-stage" id="flashcardStage" tabindex="0" role="button" aria-label="Флеш-карточка">
+          <div class="card-top-meta">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span id="cardIndexLabel">01 / 10</span>
+              <span class="card-tag" id="cardTagLabel">Тема</span>
+              <span id="cardStatusBadge"></span>
+            </div>
+            <span class="card-side-pill side-front" id="cardSidePill">Вопрос</span>
+          </div>
+
+          <div class="card-body-text" id="cardBodyText"></div>
+
+          <div class="card-hint-footer">
+            <span><span class="kbd">Пробел</span> — перевернуть</span>
+            <span><span class="kbd">←</span> <span class="kbd">→</span> — листать</span>
+          </div>
+        </div>
+
+        <div class="card-controls">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn" id="prevCardBtn">← Назад</button>
+            <button type="button" class="btn" id="flipCardBtn">Перевернуть</button>
+            <button type="button" class="btn" id="nextCardBtn">Далее →</button>
+            <button type="button" class="btn" id="speakCardBtn" title="Прослушать карточку">Озвучить</button>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" class="btn btn-warn" id="markRepeatBtn">↻ Повторить</button>
+            <button type="button" class="btn btn-ok" id="markKnownBtn">✓ Знаю</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="emptyFilterState" class="q-card" style="display:none; text-align:center; padding:2rem;">
+        <h3 style="margin-top:0;">Нет карточек с пометкой «Повторить»</h3>
+        <button type="button" class="btn btn-primary" id="showAllCardsBtn">Вернуться ко всем карточкам</button>
+      </div>
+    </section>
+
+    <!-- PANEL 2: QUIZ -->
+    <section id="panelQuiz" class="panel" role="tabpanel" aria-labelledby="tabBtnQuiz">
+      <div class="section-bar">
+        <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <span style="font-size:0.88rem; font-weight:600; color:var(--ink-secondary);">Режим:</span>
+          <div class="mode-switch" role="group">
+            <button type="button" id="modeInstantBtn" class="active">Тренировка (разбор сразу)</button>
+            <button type="button" id="modeExamBtn">Зачёт (итог в конце)</button>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <span class="progress-label" id="quizProgressLabel">Отвечено: 0 / 10</span>
+          <button type="button" class="btn btn-sm" id="resetQuizBtn">Начать заново</button>
+          <button type="button" class="btn btn-sm" id="repeatErrorsBtn">Повторить ошибки</button>
+        </div>
+      </div>
+
+      <div id="quizResultBanner" style="display:none;"></div>
+      <div class="question-list" id="questionList"></div>
+
+      <div id="examSubmitBar" style="margin-top:1.25rem; display:none; justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="finishExamBtn">Завершить зачёт и показать разбор</button>
+      </div>
+    </section>
+
+    <!-- PANEL 3: SUMMARY -->
+    <section id="panelSummary" class="panel" role="tabpanel" aria-labelledby="tabBtnSummary">
+      <div id="audioOverviewContainer" style="display:none;"></div>
+      <div class="summary-grid" id="summaryGrid"></div>
+    </section>
+
+    <!-- PANEL 4: HUMAN IN THE LOOP REVIEW & PASSPORT LOG -->
+    <section id="panelReview" class="panel" role="tabpanel" aria-labelledby="tabBtnReview">
+      <p class="muted-note">Опора на источник: RAG-оценка и цитаты помогают проверить ответы. Процент соответствия не заменяет проверку фактов.</p>
+      <div id="groundingSummaryBar" style="margin-bottom:14px;"></div>
+      <div class="section-bar"><button class="btn" id="confirmReviewBtn">Подтвердить проверку всего тренажёра</button><a class="btn" id="journalDownloadLink" href="/api/journal" download>Журнал генераций</a><span id="saveStatus" class="status-line" role="status"></span></div>
+      <div class="section-bar">
+        <div>
+          <strong>Редактор материалов</strong>
+          <div style="font-size:0.85rem; color:var(--ink-secondary);">
+            Уточняйте формулировки, ответы и объяснения. Изменения сохраняются автоматически.
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" id="downloadDiffLogBtn">
+          Скачать правки
+        </button>
+      </div>
+      <div id="reviewEditorList"></div>
+    </section>
+
+    <!-- PANEL 5: 4 AI MODELS ARCHITECTURE & LIVE TELEMETRY -->
+    <section id="panelModels" class="panel" role="tabpanel" aria-labelledby="tabBtnModels">
+      <div style="margin-bottom:18px;">
+        <h2 style="margin:0 0 6px; font-size:1.3rem;">ИИ-модели</h2>
+        <p class="muted-note" style="margin:0;">
+          Распознавание материалов, работа с речью, проверка источников и создание заданий.
+        </p>
+      </div>
+      <div id="modelsCatalogGrid" class="models-grid"></div>
+      <div id="currentRunPipelineBox"></div>
+    </section>
+
+    <section id="panelHistory" class="panel" role="tabpanel" aria-labelledby="tabBtnHistory"><h2>Мой прогресс</h2><p class="muted-note">Результаты и темы для повторения. История сохраняется в этом браузере.</p><div id="historyList"></div></section>
+  </main>
+
+  <!-- UNIVERSAL UPLOAD & LOCAL QWEN GENERATION MODAL -->
+  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:0.85rem;">
+        <h2 id="modalTitle" style="margin:0; font-size:1.25rem;">Новый тренажёр</h2>
+        <button type="button" class="btn btn-sm" id="closeModalBtn">✕ Закрыть</button>
+      </div>
+
+      <p style="margin:0 0 0.85rem; font-size:0.9rem; color:var(--ink-secondary);">
+        Добавьте конспект, фото или запись урока. Облачные модели получают загруженный текст — не включайте персональные данные.
+      </p>
+
+      <label for="topicFileInput" class="dropzone" id="uploadDropzone" style="display:block;">
+        <div style="font-weight:700; color:var(--accent); font-size:0.98rem; margin-bottom:0.2rem;">
+          Выберите файлы или перетащите их сюда
+        </div>
+        <div id="pickedFileName" style="font-size:0.83rem; color:var(--ink-muted);">
+          Документы, фото и аудио · до 12 файлов · вставка изображений через Ctrl+V
+        </div>
+      </label>
+      <input type="file" id="topicFileInput" multiple accept=".docx,.pdf,.txt,.md,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.gif,.mp3,.wav,.ogg,.webm,.m4a,.flac" style="display:none;" />
+
+      <div class="multimodal-bar">
+        <button type="button" class="btn btn-sm" id="micRecordBtn">Записать голос</button>
+        <button type="button" class="btn btn-sm" id="samplePhotoBtn">Пример фото</button>
+        <button type="button" class="btn btn-sm" id="sampleAudioBtn">Пример аудио</button>
+        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--ink-secondary); margin-left:auto; cursor:pointer;">
+          <input type="checkbox" id="appendPagesToggle" checked />
+          <span>Дополнять текст</span>
+        </label>
+      </div>
+
+      <div id="intakeTelemetryBanner" class="intake-banner"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem; gap:8px; flex-wrap:wrap;">
+        <label for="conspectInputArea" style="font-size:0.85rem; font-weight:600;">Материал урока</label>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" id="clearConspectBtn" style="padding:0.22rem 0.55rem; font-size:0.78rem;">
+            Очистить
+          </button>
+          <button type="button" class="btn btn-sm" id="copyNlmPromptBtn" style="padding:0.22rem 0.55rem; font-size:0.78rem;">
+            Промпт для NotebookLM
+          </button>
+        </div>
+      </div>
+
+      <textarea id="conspectInputArea" class="conspect-textarea" placeholder="Вставьте текст или загрузите материалы выше…"></textarea>
+      <div class="settings-grid">
+        <label>Количество вопросов<input id="questionCount" type="number" min="5" max="20" value="10"></label>
+        <label>Сложность<select id="difficulty"><option value="basic">Базовая — вспомнить факты</option><option value="standard" selected>Обычная — понять материал</option><option value="advanced">Повышенная — применить знания</option></select></label>
+        <label>Типы заданий<select id="questionTypes"><option value="mixed">Выбор ответа + числовые</option><option value="single">Только выбор ответа</option></select></label>
+        <label style="display:flex; align-items:center; gap:8px; padding-top:18px; cursor:pointer;">
+          <input id="enableAudioSummary" type="checkbox" checked style="width:18px; height:18px;" />
+          <span>Добавить аудиоконспект</span>
+        </label>
+      </div>
+
+      <div class="gen-progress-box" id="genProgressBox">
+        <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700; color:var(--accent-hover);">
+          <span id="genStepText">Подготовка материалов…</span>
+          <span id="genPctText">0%</span>
+        </div>
+        <div class="gen-bar-track">
+          <div class="gen-bar-fill" id="genBarFill"></div>
+        </div>
+        <div class="pipeline-mini-steps" id="pipelineMiniSteps">
+          <div class="p-step" data-slot="1">Распознавание</div>
+          <div class="p-step" data-slot="3">Источники · RAG</div>
+          <div class="p-step" data-slot="4">Задания</div>
+          <div class="p-step" data-slot="2">Озвучка</div>
+        </div>
+      </div>
+
+      <div id="modalStatusMsg" class="status-msg" role="status" aria-live="polite"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1rem;">
+        <button type="button" class="btn btn-primary" id="startQwenGenBtn">
+          Создать тренажёр
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal-dialog">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="settingsTitle">Подключение ИИ</h2><button class="btn btn-sm" id="closeSettingsBtn">Закрыть</button></div>
+    <div class="settings-grid">
+      <label>Провайдер<select id="providerSelect"><option value="local">Локальная модель</option><option value="openrouter">OpenRouter</option><option value="compatible">OpenAI-compatible API</option></select></label>
+      <label>Модель<input id="modelInput" list="modelOptions" placeholder="Название модели"><datalist id="modelOptions"></datalist></label>
+      <label class="wide">Базовый адрес API<input id="baseUrlInput" type="url" placeholder="https://…/v1"></label>
+      <label class="wide">API-ключ<input id="apiKeyInput" type="password" autocomplete="off" placeholder="Не нужен для локальной модели"></label>
+    </div>
+    <details class="connection-help"><summary>Хранение API-ключа</summary><p class="muted-note">Ключ шифруется средствами Windows для текущего пользователя. Он не попадает в HTML, историю браузера или журнал. Пустое поле сохраняет прежний ключ только для того же адреса и провайдера.</p></details>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="saveConnectionBtn">Сохранить</button><button class="btn" id="testConnectionBtn">Проверить и получить модели</button><button class="btn" id="clearKeyBtn">Удалить ключ</button></div>
+    <p id="connectionStatus" class="status-line" role="status"></p>
+  </div></div>
+
+  <div class="modal-backdrop" id="photoLightboxModal" role="dialog" aria-modal="true" aria-label="Просмотр фотографии конспекта">
+    <div class="modal-dialog" style="max-width:740px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <strong id="lightboxCaption" style="font-size:0.95rem; text-align:left;">Лист конспекта</strong>
+        <button type="button" class="btn btn-sm" id="closeLightboxBtn">✕ Закрыть</button>
+      </div>
+      <img id="lightboxImage" class="lightbox-img" src="" alt="Увеличенный лист рукописного конспекта" />
+      <div style="display:flex; justify-content:center; gap:10px; margin-top:12px;">
+        <button type="button" class="btn btn-sm" id="prevLightboxBtn">← Предыдущий лист</button>
+        <button type="button" class="btn btn-sm" id="nextLightboxBtn">Следующий лист →</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="lab-footer">
+    <div class="footer-inner">
+      <span>Учусь!</span>
+      <span>Материалы созданы с помощью ИИ. Сверяйте ответы с источником.</span>
+    </div>
+  </footer>
+
+  <script>
+    const IS_STANDALONE_EXPORT = false;
+    const IS_DEMO_SHOWCASE = false;
+    const DEMO_SHOWCASE_CASES = /*__SHOWCASE_START__*/[]/*__SHOWCASE_END__*/;
+
+    const EMBEDDED_DEFAULT_DATASET = /*__DATASET_START__*/{
+      "meta": {
+        "title": "Основные положения МКТ и их опытные подтверждения",
+        "subject": "Физика • 8 класс",
+        "timeMinutes": 15,
+        "source": "Конспект урока (обработано Qwen 3.5-9B)",
+        "aiNotice": "Создано с помощью ИИ (Qwen 3.5-9B) • Проверено человеком"
+      },
+      "summary": [
+        {
+          "title": "1-е положение МКТ",
+          "formula": "Вещество = молекулы / атомы + промежутки",
+          "note": "При смешивании 50 мл воды и 50 мл спирта объём смеси меньше 100 мл (~90 мл), так как мелкие молекулы воды попадают в промежутки между крупными молекулами спирта."
+        },
+        {
+          "title": "2-е положение МКТ",
+          "formula": "Непрерывное хаотическое тепловое движение",
+          "note": "Скорость движения частиц растёт с температурой. Доказательства: броуновское движение (1827 г.) и диффузия."
+        },
+        {
+          "title": "Броуновское движение",
+          "formula": "Нескомпенсированные удары молекул среды",
+          "note": "В микроскоп видны взвешенные споры плауна (а не сами молекулы воды!). Чем выше температура и мельче частица, тем интенсивнее движение."
+        },
+        {
+          "title": "Диффузия",
+          "formula": "v_газ > v_жидкость > v_твёрдое тело",
+          "note": "Самопроизвольное проникновение веществ друг в друга из-за теплового движения молекул."
+        },
+        {
+          "title": "3-е положение МКТ",
+          "formula": "Притяжение и отталкивание действуют одновременно",
+          "note": "Действуют на расстояниях порядка размеров молекул. При r = r₀ силы уравновешены (F = 0)."
+        }
+      ],
+      "flashcards": [
+        { "id": 1, "tag": "Постулаты МКТ", "front": "Назовите три основных положения МКТ.", "back": "1) Все вещества состоят из частиц, между которыми есть промежутки; 2) частицы непрерывно и хаотически движутся; 3) частицы взаимодействуют силами притяжения и отталкивания." },
+        { "id": 2, "tag": "Опыт с мензурками", "front": "Почему при сливании 50 мл воды и 50 мл спирта получается около 90 мл смеси, а не 100 мл?", "back": "Между молекулами есть промежутки: мелкие молекулы воды заходят в промежутки между более крупными молекулами спирта." },
+        { "id": 3, "tag": "Броуновское движение", "front": "Что именно видел Роберт Броун в микроскоп в 1827 году?", "back": "Взвешенные в воде споры плауна (макрочастицы), а не сами молекулы воды." },
+        { "id": 4, "tag": "Причина движения", "front": "Почему броуновская частица движется беспорядочно и никогда не останавливается?", "back": "Удары молекул жидкости по частице с разных сторон не компенсируют друг друга." },
+        { "id": 5, "tag": "Диффузия", "front": "В каком состоянии вещества диффузия идёт быстрее всего, а в каком медленнее всего?", "back": "Быстрее всего — в газах, медленнее — в жидкостях, медленнее всего — в твёрдых телах." },
+        { "id": 6, "tag": "Силы притяжения", "front": "Что случилось бы со всеми веществами, если бы исчезло межмолекулярное притяжение?", "back": "Все вещества при любых условиях находились бы в газообразном состоянии." },
+        { "id": 7, "tag": "Силы отталкивания", "front": "Что произошло бы с телами, если бы между молекулами исчезло отталкивание?", "back": "Тела перестали бы сопротивляться сжатию и сжались бы до объёма одной молекулы." },
+        { "id": 8, "tag": "Смачивание", "front": "Почему сухие куски порванной бумаги не слипаются, а две мокрые стеклянные пластинки трудно разъединить?", "back": "Вода заполняет зазор и сближает частицы на расстояние действия межмолекулярного притяжения." },
+        { "id": 9, "tag": "Равновесие r₀", "front": "Чему равна результирующая сила взаимодействия двух молекул на равновесном расстоянии r₀?", "back": "Нулю, так как силы притяжения и отталкивания равны по модулю." },
+        { "id": 10, "tag": "История", "front": "Кто из русских учёных XVIII века развивал корпускулярную теорию строения вещества?", "back": "М. В. Ломоносов." }
+      ],
+      "questions": [
+        { "id": 1, "type": "single", "topic": "Постулаты МКТ", "prompt": "Какое утверждение НЕ относится к основным положениям МКТ?", "options": ["Вещества состоят из частиц с промежутками", "Частицы движутся непрерывно и хаотически", "При нагревании сами молекулы раздуваются в размерах", "Частицы притягиваются и отталкиваются"], "correctIndex": 2, "correctNumber": null, "unit": "", "explanation": "При нагревании растут промежутки между молекулами, а не размер самих молекул." },
+        { "id": 2, "type": "numeric", "topic": "Опыт вода + спирт", "prompt": "Смешали 50 мл воды и 50 мл спирта. Из-за вхождения молекул воды в промежутки между молекулами спирта суммарный объём оказался примерно на 10 мл меньше суммы исходных объёмов. Какой объём (в мл) показала мензурка?", "options": [], "correctIndex": null, "correctNumber": 90, "unit": "мл", "explanation": "50 + 50 − 10 = 90 мл: мелкие молекулы воды размещаются между крупными молекулами спирта." },
+        { "id": 3, "type": "single", "topic": "Опыт Броуна", "prompt": "Что именно движется в поле зрения оптического микроскопа при наблюдении броуновского движения?", "options": ["Отдельные молекулы воды", "Взвешенные твёрдые частицы (споры плауна), толкаемые невидимыми молекулами жидкости", "Электроны внутри атомов", "Только конвекционные потоки воздуха"], "correctIndex": 1, "correctNumber": null, "unit": "", "explanation": "Сами молекулы воды слишком малы для оптического микроскопа; видны взвешенные споры плауна." },
+        { "id": 4, "type": "single", "topic": "Температура", "prompt": "Как изменится скорость броуновского движения и диффузии при нагревании жидкости?", "options": ["Возрастёт", "Уменьшится", "Не изменится", "Сначала прекратится"], "correctIndex": 0, "correctNumber": null, "unit": "", "explanation": "При повышении температуры возрастает скорость теплового движения молекул." },
+        { "id": 5, "type": "single", "topic": "Диффузия", "prompt": "Почему все продукты в закрытой корзине пропитались запахом пахучего сыра?", "options": ["Из-за диффузии молекул ароматических веществ в воздухе и продуктах", "Из-за упругой деформации", "Только из-за силы тяжести", "Из-за отсутствия промежутков между молекулами"], "correctIndex": 0, "correctNumber": null, "unit": "", "explanation": "Молекулы пахучих веществ благодаря тепловому движению проникают между молекулами воздуха и соседней еды (диффузия)." },
+        { "id": 6, "type": "single", "topic": "Агрегатные состояния", "prompt": "Где диффузия при одинаковой температуре происходит быстрее всего?", "options": ["В газах", "В жидкостях", "В твёрдых телах", "Во всех средах одинаково"], "correctIndex": 0, "correctNumber": null, "unit": "", "explanation": "В газах молекулы движутся со свободным пробегом и большими промежутками, поэтому диффузия самая быстрая." },
+        { "id": 7, "type": "single", "topic": "Межмолекулярные силы", "prompt": "Почему порванный сухой лист бумаги не склеивается обратно при простом прижатии краёв?", "options": ["Края невозможно сблизить на расстояние порядка размеров молекул, где действует притяжение", "Молекулы бумаги после разрыва отталкиваются одноимённым зарядом", "В твёрдых телах нет сил притяжения", "Молекулы разрушаются пополам"], "correctIndex": 0, "correctNumber": null, "unit": "", "explanation": "Силы притяжения заметны лишь на расстояниях порядка диаметра молекул, чему мешают микронеровности сухих краёв." },
+        { "id": 8, "type": "numeric", "topic": "История физики", "prompt": "В каком году Роберт Броун открыл броуновское движение спор плауна в воде?", "options": [], "correctIndex": null, "correctNumber": 1827, "unit": "г.", "explanation": "Роберт Броун открыл это явление в 1827 году." },
+        { "id": 9, "type": "single", "topic": "Физика в практике", "prompt": "Почему шар из сырого дерева без лака трескается при высыхании, а покрытый лаком остаётся целым?", "options": ["Без лака наружные слои сохнут и сжимаются быстрее внутренних, создавая внутренние напряжения; лак выравнивает скорость высыхания", "Лак полностью останавливает движение молекул", "Дерево без лака впитывает влагу из воздуха", "Лак нагревает древесину"], "correctIndex": 0, "correctNumber": null, "unit": "", "explanation": "Неравномерное высыхание снаружи внутрь создаёт разрывающие напряжения; плёнка лака замедляет поверхностное испарение." },
+        { "id": 10, "type": "single", "topic": "Притяжение и отталкивание", "prompt": "Благодаря каким силам твёрдые тела и жидкости не сжимаются сами по себе до размера одной молекулы?", "options": ["Межмолекулярным силам отталкивания на малых расстояниях", "Только атмосферному давлению", "Силе тяжести Земли", "Броуновскому движению"], "correctIndex": 0, "correctNumber": null, "unit": "", "explanation": "При сближении молекул ближе равновесного расстояния r₀ резко возрастают силы взаимного отталкивания." }
+      ]
+    }/*__DATASET_END__*/;
+
+    const NOTEBOOKLM_PROMPT = `РОЛЬ: Методист по школьной программе (8–11 класс).
+ЗАДАЧА: Извлеки из загруженных источников ровно 10 ключевых смысловых узлов по теме: правила/формулы, опыты, числовые факты и типичные ошибки учеников.
+ФОРМАТ: Нумерованный список из 10 пунктов.
+ОГРАНИЧЕНИЯ: Строго по тексту источника, без добавления внешних тем.`;
+
+    let rawAiSnapshot = structuredClone(EMBEDDED_DEFAULT_DATASET);
+    let appData = structuredClone(EMBEDDED_DEFAULT_DATASET);
+    let attemptRecorded = false;
+    let saveQueue = Promise.resolve();
+    let generationBusy = false;
+    let studioAiCatalog = [];
+    let lastIntakeTelemetry = null;
+    let studioServerOnline = !IS_STANDALONE_EXPORT;
+    let activeTtsAudio = null;
+    const ttsBlobCache = new Map();
+    let micRecorder = null;
+    let micStream = null;
+    let micChunks = [];
+    let micTimerId = null;
+    let micStartAt = 0;
+
+    let cardState = {
+      order: [],
+      currentIndex: 0,
+      isFlipped: false,
+      filterRepeatOnly: false,
+      statusById: {}
+    };
+
+    let quizState = {
+      mode: "instant",
+      examSubmitted: false,
+      answers: {}
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function initDataset(newData, isFreshFromAi = false) {
+      appData = structuredClone(newData);
+      attemptRecorded = false;
+      if (isFreshFromAi) {
+        rawAiSnapshot = structuredClone(newData);
+      }
+
+      $("topicTitle").textContent = appData.meta?.title || "Учебный мини-тренажёр";
+      $("subjectLabel").textContent = appData.meta?.subject || "Учебная тема";
+      $("timePill").textContent = `${appData.meta?.timeMinutes || 15} минут на практику`;
+      $("countsPill").textContent = `${appData.flashcards.length} карточек • ${appData.questions.length} заданий с разбором`;
+      $("tabCountCards").textContent = appData.flashcards.length;
+      $("tabCountQuiz").textContent = appData.questions.length;
+      updateNotice();
+
+      cardState.order = appData.flashcards.map((c) => c.id);
+      cardState.currentIndex = 0;
+      cardState.isFlipped = false;
+      cardState.filterRepeatOnly = false;
+      cardState.statusById = {};
+      $("filterRepeatBtn").setAttribute("aria-pressed", "false");
+
+      quizState.answers = {};
+      quizState.examSubmitted = false;
+
+      renderFlashcards();
+      renderQuiz();
+      renderSummary();
+      renderReviewEditor();
+      renderModelsPanel();
+      updateDiffCounter();
+    }
+
+    // Tabs
+    const tabs = [
+      { btn: "tabBtnCards", panel: "panelCards" },
+      { btn: "tabBtnQuiz", panel: "panelQuiz" },
+      { btn: "tabBtnSummary", panel: "panelSummary" },
+      { btn: "tabBtnReview", panel: "panelReview" },
+      { btn: "tabBtnModels", panel: "panelModels" },
+      { btn: "tabBtnHistory", panel: "panelHistory" }
+    ];
+
+    function activateTab(btnId) {
+      if (btnId === "tabBtnHistory") renderHistory();
+      if (btnId === "tabBtnModels") renderModelsPanel();
+      tabs.forEach((t) => {
+        const active = t.btn === btnId;
+        $(t.btn).setAttribute("aria-selected", active ? "true" : "false");
+        $(t.panel).classList.toggle("active", active);
+      });
+    }
+
+    tabs.forEach((t) => $(t.btn).addEventListener("click", () => activateTab(t.btn)));
+
+    if (IS_STANDALONE_EXPORT) {
+      $("localServerActions").style.display = "none";
+      $("localModelBadge").style.display = "none";
+      $("speakCardBtn").style.display = "none";
+      if (!IS_DEMO_SHOWCASE) {
+        $("tabBtnReview").style.display = "none";
+        $("tabBtnModels").style.display = "none";
+      } else {
+        if ($("journalDownloadLink")) $("journalDownloadLink").style.display = "none";
+      }
+    }
+
+    let showcaseCases = Array.isArray(DEMO_SHOWCASE_CASES) ? structuredClone(DEMO_SHOWCASE_CASES) : [];
+    let activeShowcaseIdx = 0;
+    let showcaseActive = IS_DEMO_SHOWCASE && showcaseCases.length > 0;
+    let showcaseIoExpanded = true;
+    let lightboxPhotos = [];
+    let lightboxIndex = 0;
+
+    function openPhotoLightbox(photos, index) {
+      if (!Array.isArray(photos) || !photos.length) return;
+      lightboxPhotos = photos;
+      lightboxIndex = Math.max(0, Math.min(index, photos.length - 1));
+      updateLightboxView();
+      $("photoLightboxModal").classList.add("open");
+      $("closeLightboxBtn").focus();
+    }
+
+    function updateLightboxView() {
+      const item = lightboxPhotos[lightboxIndex];
+      if (!item) return;
+      $("lightboxImage").src = item.dataUrl;
+      $("lightboxCaption").textContent = `${item.caption || item.name} (${lightboxIndex + 1} / ${lightboxPhotos.length})`;
+      $("prevLightboxBtn").disabled = lightboxPhotos.length <= 1;
+      $("nextLightboxBtn").disabled = lightboxPhotos.length <= 1;
+    }
+
+    function closePhotoLightbox() {
+      $("photoLightboxModal").classList.remove("open");
+    }
+
+    $("closeLightboxBtn")?.addEventListener("click", closePhotoLightbox);
+    $("photoLightboxModal")?.addEventListener("click", (e) => {
+      if (e.target === $("photoLightboxModal")) closePhotoLightbox();
+    });
+    $("prevLightboxBtn")?.addEventListener("click", () => {
+      if (!lightboxPhotos.length) return;
+      lightboxIndex = (lightboxIndex - 1 + lightboxPhotos.length) % lightboxPhotos.length;
+      updateLightboxView();
+    });
+    $("nextLightboxBtn")?.addEventListener("click", () => {
+      if (!lightboxPhotos.length) return;
+      lightboxIndex = (lightboxIndex + 1) % lightboxPhotos.length;
+      updateLightboxView();
+    });
+
+    function selectShowcaseCase(index) {
+      if (!showcaseCases[index]) return;
+      activeShowcaseIdx = index;
+      showcaseActive = true;
+      const c = showcaseCases[index];
+      initDataset(c.trainer, false);
+      rawAiSnapshot = structuredClone(c.rawSnapshot || c.trainer);
+      renderReviewEditor();
+      updateDiffCounter();
+      renderDemoShowcase();
+    }
+
+    function renderDemoShowcase() {
+      const sec = $("demoShowcaseSection");
+      if (!sec) return;
+      if (!showcaseActive || !showcaseCases.length) {
+        sec.classList.remove("active");
+        return;
+      }
+      sec.classList.add("active");
+      $("closeShowcaseBtn").style.display = IS_DEMO_SHOWCASE ? "none" : "inline-flex";
+      $("toggleShowcaseIoBtn").textContent = showcaseIoExpanded ? "Свернуть исходник" : "Показать исходник и разбор ИИ";
+
+      const tabsEl = $("demoCaseTabs");
+      tabsEl.innerHTML = showcaseCases.map((c, i) => `
+        <button type="button" class="demo-case-btn ${i === activeShowcaseIdx ? "active" : ""}" role="tab" aria-selected="${i === activeShowcaseIdx ? "true" : "false"}" data-cidx="${i}">
+          <span class="demo-case-kicker">${escapeHtml(c.badge)}</span>
+          <span class="demo-case-title">${escapeHtml(c.trainer?.meta?.title || c.shortTitle)}</span>
+          <span class="demo-case-sub">${escapeHtml(c.inputModality)}</span>
+        </button>
+      `).join("");
+
+      tabsEl.querySelectorAll(".demo-case-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectShowcaseCase(Number(btn.dataset.cidx)));
+      });
+
+      const ioWrap = $("demoIoWrapper");
+      if (!showcaseIoExpanded) {
+        ioWrap.innerHTML = "";
+        return;
+      }
+
+      const cur = showcaseCases[activeShowcaseIdx];
+      let leftContent = "";
+      if (cur.sourceType === "photos" && Array.isArray(cur.photos)) {
+        leftContent = `
+          <div style="font-size:12.5px; color:var(--ink-secondary);">${escapeHtml(cur.inputFormat)} · нажмите на снимок для увеличения:</div>
+          <div class="demo-photo-grid">
+            ${cur.photos.map((p, pi) => `
+              <button type="button" class="demo-photo-card" data-pidx="${pi}" title="${escapeHtml(p.caption || p.name)}">
+                <img src="${escapeHtml(p.dataUrl)}" alt="${escapeHtml(p.caption || p.name)}" />
+                <span>🔍 Лист ${pi + 1} (${escapeHtml(p.name)})</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      } else if (cur.sourceType === "audio") {
+        leftContent = `
+          <div style="font-size:12.5px; color:var(--ink-secondary);">${escapeHtml(cur.inputFormat)}</div>
+          <div style="background:#fff; border:1px solid var(--border-soft); border-radius:8px; padding:12px;">
+            <div style="font-size:12px; font-weight:600; margin-bottom:8px; color:var(--ink-primary);">
+              🎧 ${escapeHtml(cur.audioClipCaption || "Фрагмент исходной аудиозаписи урока:")}
+            </div>
+            <audio controls preload="metadata" src="${escapeHtml(cur.audioClipDataUrl || "")}" style="width:100%; height:36px;"></audio>
+          </div>
+          <div style="font-size:11.8px; color:var(--ink-muted);">
+            В сервис загружена реальная MP3-запись живого семинара; речевая модель Faster-Whisper расшифровала аудиодорожку в текст конспекта.
+          </div>
+        `;
+      } else {
+        leftContent = `
+          <div style="font-size:12.5px; color:var(--ink-secondary);">${escapeHtml(cur.inputFormat)}</div>
+          <pre class="raw-source-pre">${escapeHtml(cur.extractedText || "")}</pre>
+        `;
+      }
+
+      const steps = Array.isArray(cur.trainer?.meta?.aiPipeline) ? cur.trainer.meta.aiPipeline : [];
+      const diffCount = computeDiffs().length;
+      ioWrap.innerHTML = `
+        <div class="demo-io-grid">
+          <div class="io-col">
+            <div class="io-col-head">
+              <span>📥 1. Что загрузили на вход</span>
+              <span class="modality-tag">${escapeHtml(cur.inputModality)}</span>
+            </div>
+            ${leftContent}
+          </div>
+          <div class="io-col">
+            <div class="io-col-head">
+              <span>🤖 2. Что распознал ИИ и проверил человек</span>
+              <span class="grounding-pill grounding-high">Опора на источник: ${escapeHtml(cur.trainer?.meta?.avgGroundingScore ?? 90)}%</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${steps.map((s) => `<span class="modality-tag" title="${escapeHtml(s.details || "")}">✓ ${escapeHtml(s.kind)}: ${Number(s.elapsedSeconds || 0).toFixed(1)} с</span>`).join("")}
+            </div>
+            ${cur.sourceType !== "text" ? `
+              <details style="background:#fff; border:1px solid var(--border-soft); border-radius:7px; padding:7px 10px; font-size:12px;">
+                <summary style="cursor:pointer; font-weight:600; color:var(--accent);">Показать распознанный ИИ текст конспекта</summary>
+                <pre class="raw-source-pre" style="margin-top:8px; max-height:165px;">${escapeHtml(cur.extractedText || "")}</pre>
+              </details>
+            ` : `<div style="font-size:12px; color:var(--ink-secondary);">${escapeHtml(cur.rawOcrNote || "")}</div>`}
+            <div class="hitl-box">
+              <strong>🔍 Контроль человека (внесено правок: ${diffCount}):</strong>
+              <div style="margin-top:3px; color:var(--ink-secondary);">${escapeHtml(cur.humanReviewSummary || "")}</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:7px; margin-top:auto; padding-top:4px;">
+              <button type="button" class="btn btn-primary btn-sm" id="jumpToQuizBtn">Решать тест (10 заданий)</button>
+              <button type="button" class="btn btn-sm" id="jumpToAudioSummaryBtn">🔊 Слушать ИИ-аудиоконспект</button>
+              <button type="button" class="btn btn-sm" id="jumpToReviewBtn">✎ Смотреть правки в Редакторе (${diffCount})</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      ioWrap.querySelectorAll(".demo-photo-card").forEach((card) => {
+        card.addEventListener("click", () => openPhotoLightbox(cur.photos, Number(card.dataset.pidx)));
+      });
+      $("jumpToQuizBtn")?.addEventListener("click", () => {
+        activateTab("tabBtnQuiz");
+        $("panelQuiz")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      $("jumpToAudioSummaryBtn")?.addEventListener("click", () => {
+        activateTab("tabBtnSummary");
+        $("panelSummary")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      $("jumpToReviewBtn")?.addEventListener("click", () => {
+        activateTab("tabBtnReview");
+        $("panelReview")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    $("toggleShowcaseIoBtn")?.addEventListener("click", () => {
+      showcaseIoExpanded = !showcaseIoExpanded;
+      renderDemoShowcase();
+    });
+    $("closeShowcaseBtn")?.addEventListener("click", () => {
+      showcaseActive = false;
+      renderDemoShowcase();
+    });
+
+    // Flashcards
+    function getVisibleCards() {
+      const byId = new Map(appData.flashcards.map((c) => [c.id, c]));
+      const ordered = cardState.order.map((id) => byId.get(id)).filter(Boolean);
+      return cardState.filterRepeatOnly
+        ? ordered.filter((c) => cardState.statusById[c.id] === "repeat")
+        : ordered;
+    }
+
+    function renderFlashcards() {
+      const total = appData.flashcards.length;
+      const knownCount = Object.values(cardState.statusById).filter((s) => s === "known").length;
+      const repeatCount = Object.values(cardState.statusById).filter((s) => s === "repeat").length;
+
+      $("cardsProgressFill").style.width = `${total > 0 ? Math.round((knownCount / total) * 100) : 0}%`;
+      $("cardsProgressText").textContent = `Усвоено: ${knownCount} / ${total}`;
+      $("filterRepeatBtn").textContent = cardState.filterRepeatOnly
+        ? `Показаны «Повторить» (${repeatCount}) • Все`
+        : `Показать «Повторить» (${repeatCount})`;
+
+      const visible = getVisibleCards();
+      if (visible.length === 0) {
+        $("flashcardContainer").style.display = "none";
+        $("emptyFilterState").style.display = "block";
+        return;
+      }
+
+      $("flashcardContainer").style.display = "block";
+      $("emptyFilterState").style.display = "none";
+
+      if (cardState.currentIndex >= visible.length) cardState.currentIndex = visible.length - 1;
+      if (cardState.currentIndex < 0) cardState.currentIndex = 0;
+
+      const card = visible[cardState.currentIndex];
+      $("flashcardStage").classList.toggle("is-back", cardState.isFlipped);
+      $("cardIndexLabel").textContent = `${String(cardState.currentIndex + 1).padStart(2, "0")} / ${String(visible.length).padStart(2, "0")}`;
+      $("cardTagLabel").textContent = card.tag || "Карточка";
+
+      const pill = $("cardSidePill");
+      if (cardState.isFlipped) {
+        pill.textContent = "Ответ";
+        pill.className = "card-side-pill side-back";
+        $("cardBodyText").textContent = card.back;
+      } else {
+        pill.textContent = "Вопрос";
+        pill.className = "card-side-pill side-front";
+        $("cardBodyText").textContent = card.front;
+      }
+
+      const st = cardState.statusById[card.id];
+      $("cardStatusBadge").innerHTML = st === "known"
+        ? `<span class="card-status-chip chip-known">✓ Знаю</span>`
+        : (st === "repeat" ? `<span class="card-status-chip chip-repeat">↻ Повторить</span>` : "");
+    }
+
+    function flipCard() { cardState.isFlipped = !cardState.isFlipped; renderFlashcards(); }
+    function stepCard(d) {
+      const v = getVisibleCards();
+      if (!v.length) return;
+      cardState.currentIndex = (cardState.currentIndex + d + v.length) % v.length;
+      cardState.isFlipped = false;
+      renderFlashcards();
+    }
+    function markCard(st) {
+      const v = getVisibleCards();
+      if (!v.length) return;
+      cardState.statusById[v[cardState.currentIndex].id] = st;
+      cardState.isFlipped = false;
+      const nextV = getVisibleCards();
+      if (nextV.length) cardState.currentIndex = (cardState.currentIndex + 1) % nextV.length;
+      renderFlashcards();
+    }
+
+    async function speakWithNeuralTts(text, btnEl) {
+      if (IS_STANDALONE_EXPORT || !studioServerOnline || !text) return;
+      if (activeTtsAudio) {
+        activeTtsAudio.pause();
+        activeTtsAudio = null;
+      }
+      const origLabel = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳ Озвучка…"; }
+      try {
+        let blobUrl = ttsBlobCache.get(text);
+        if (!blobUrl) {
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.error || "Не удалось синтезировать речь");
+          }
+          const blob = await res.blob();
+          blobUrl = URL.createObjectURL(blob);
+          ttsBlobCache.set(text, blobUrl);
+        }
+        const audio = new Audio(blobUrl);
+        activeTtsAudio = audio;
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = "🔊 Звучит…"; }
+        audio.onended = () => { if (btnEl) btnEl.textContent = origLabel; if (activeTtsAudio === audio) activeTtsAudio = null; };
+        audio.onerror = () => { if (btnEl) btnEl.textContent = origLabel; };
+        await audio.play();
+      } catch (err) {
+        if (btnEl) btnEl.textContent = origLabel;
+        alert(err.message);
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    $("speakCardBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const visible = getVisibleCards();
+      if (!visible.length) return;
+      const card = visible[cardState.currentIndex];
+      const txt = cardState.isFlipped ? card.back : card.front;
+      speakWithNeuralTts(txt, $("speakCardBtn"));
+    });
+
+    $("flashcardStage").addEventListener("click", flipCard);
+    $("flipCardBtn").addEventListener("click", flipCard);
+    $("prevCardBtn").addEventListener("click", () => stepCard(-1));
+    $("nextCardBtn").addEventListener("click", () => stepCard(1));
+    $("markKnownBtn").addEventListener("click", () => markCard("known"));
+    $("markRepeatBtn").addEventListener("click", () => markCard("repeat"));
+    $("filterRepeatBtn").addEventListener("click", () => {
+      cardState.filterRepeatOnly = !cardState.filterRepeatOnly;
+      cardState.currentIndex = 0;
+      cardState.isFlipped = false;
+      renderFlashcards();
+    });
+    $("showAllCardsBtn").addEventListener("click", () => {
+      cardState.filterRepeatOnly = false;
+      renderFlashcards();
+    });
+    $("shuffleCardsBtn").addEventListener("click", () => {
+      for (let i = cardState.order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cardState.order[i], cardState.order[j]] = [cardState.order[j], cardState.order[i]];
+      }
+      cardState.currentIndex = 0;
+      cardState.isFlipped = false;
+      renderFlashcards();
+    });
+    $("resetCardsBtn").addEventListener("click", () => {
+      cardState.order = appData.flashcards.map((c) => c.id);
+      cardState.statusById = {};
+      cardState.currentIndex = 0;
+      cardState.isFlipped = false;
+      cardState.filterRepeatOnly = false;
+      renderFlashcards();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ($("uploadModal").classList.contains("open")) {
+        if (e.key === "Escape") closeUploadModal();
+        return;
+      }
+      if (!$("panelCards").classList.contains("active")) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === " " || (e.key === "Enter" && document.activeElement === $("flashcardStage"))) {
+        e.preventDefault();
+        flipCard();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepCard(1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepCard(-1);
+      }
+    });
+
+    // Quiz
+    function parseNum(raw) {
+      if (typeof raw !== "string") return NaN;
+      const s = raw.trim().replace(",", ".");
+      return s === "" ? NaN : Number(s);
+    }
+
+    function renderQuiz() {
+      const total = appData.questions.length;
+      const answered = appData.questions.filter((q) => {
+        const a = quizState.answers[q.id];
+        if (!a) return false;
+        return quizState.mode === "instant" ? a.checked : (a.value !== undefined || (a.rawText && a.rawText.trim() !== ""));
+      }).length;
+
+      $("quizProgressLabel").textContent = `Отвечено: ${answered} / ${total}`;
+      $("examSubmitBar").style.display = (quizState.mode === "exam" && !quizState.examSubmitted) ? "flex" : "none";
+
+      const allChecked = total > 0 && appData.questions.every((q) => quizState.answers[q.id]?.checked);
+      const showBanner = (quizState.mode === "exam" && quizState.examSubmitted) || (quizState.mode === "instant" && allChecked);
+      const bannerEl = $("quizResultBanner");
+
+      if (showBanner) {
+        const okCount = appData.questions.filter((q) => quizState.answers[q.id]?.isCorrect).length;
+        const weak = [...new Set(appData.questions.filter((q) => !quizState.answers[q.id]?.isCorrect).map((q) => q.topic))];
+        const passed = okCount >= Math.ceil(total * 0.9);
+        if (!attemptRecorded) {
+          attemptRecorded = true;
+          try {
+            const history = JSON.parse(localStorage.getItem("trainerAttempts") || "[]");
+            history.unshift({at:new Date().toISOString(),title:appData.meta.title,correct:okCount,total,weak,demo:!!appData.meta.demo});
+            localStorage.setItem("trainerAttempts", JSON.stringify(history.slice(0,100)));
+          } catch { $("historyList").textContent = "Браузер не разрешил сохранение истории."; }
+        }
+        bannerEl.style.display = "block";
+        bannerEl.className = `score-banner ${passed ? "pass" : ""}`;
+        bannerEl.innerHTML = `
+          <p style="font-size:1.25rem; font-weight:700; margin:0 0 0.35rem;">Результат: ${okCount} из ${total} (${Math.round((okCount / total) * 100)}%)</p>
+          <p style="margin:0; font-size:0.92rem; color:var(--ink-secondary);">
+            ${weak.length === 0 ? "Все задания решены верно!" : `Повторите подтемы: <strong>${weak.map(escapeHtml).join(", ")}</strong>.`}
+          </p>
+        `;
+      } else {
+        bannerEl.style.display = "none";
+      }
+
+      const listEl = $("questionList");
+      listEl.innerHTML = "";
+      const letters = ["А", "Б", "В", "Г", "Д"];
+
+      appData.questions.forEach((q, idx) => {
+        const ans = quizState.answers[q.id];
+        const showFb = (quizState.mode === "instant" && ans?.checked) || (quizState.mode === "exam" && quizState.examSubmitted);
+        const card = document.createElement("article");
+        card.className = "q-card" + (showFb ? (ans?.isCorrect ? " state-correct" : " state-wrong") : "");
+
+        let bodyHtml = "";
+        if (q.type === "single") {
+          bodyHtml = `<div class="options-grid">` + (q.options || []).map((opt, oIdx) => {
+            let cls = "opt-btn";
+            if (showFb) {
+              if (oIdx === q.correctIndex) cls += " correct";
+              else if (ans?.value === oIdx) cls += " wrong";
+            } else if (ans?.value === oIdx) cls += " selected";
+            return `
+              <button type="button" class="${cls}" data-qid="${q.id}" data-opt="${oIdx}" ${showFb ? "disabled" : ""}>
+                <span class="opt-letter">${letters[oIdx] || oIdx + 1}.</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `;
+          }).join("") + `</div>`;
+        } else {
+          const btnHtml = (quizState.mode === "instant" && !showFb)
+            ? `<button type="button" class="btn btn-primary num-chk-btn" data-qid="${q.id}">Проверить</button>`
+            : "";
+          bodyHtml = `
+            <div class="numeric-row">
+              <input type="text" inputmode="decimal" class="numeric-input" data-qid="${q.id}" placeholder="Введите число" value="${escapeHtml(ans?.rawText ?? "")}" ${showFb ? "disabled" : ""} />
+              ${q.unit ? `<span class="unit-label">${escapeHtml(q.unit)}</span>` : ""}
+              ${btnHtml}
+              <div class="input-error-msg" id="numErr_${q.id}" style="display:none;"></div>
+            </div>
+          `;
+        }
+
+        let fbHtml = "";
+        if (showFb) {
+          const ok = Boolean(ans?.isCorrect);
+          const rightTxt = q.type === "numeric" ? `${q.correctNumber}${q.unit ? " " + q.unit : ""}` : (q.options?.[q.correctIndex] ?? "");
+          fbHtml = `
+            <div class="explanation-box">
+              <span class="verdict-tag ${ok ? "verdict-ok" : "verdict-err"}">
+                ${ok ? "✓ Верно" : `✕ Ошибка • Правильный ответ: ${escapeHtml(rightTxt)}`}
+              </span>
+              <div><strong>Разбор:</strong> ${escapeHtml(q.explanation)}</div>
+              ${q.sourceQuote ? `<blockquote class="source-quote">${escapeHtml(q.sourceQuote)}</blockquote>` : ""}
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">ЗАДАНИЕ ${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
+            <span class="q-topic">${escapeHtml(q.topic || "Вопрос")}</span>
+          </div>
+          <p class="q-prompt">${escapeHtml(q.prompt)}</p>
+          ${bodyHtml}
+          ${fbHtml}
+        `;
+        listEl.appendChild(card);
+      });
+
+      listEl.querySelectorAll(".opt-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const qId = Number(b.dataset.qid);
+          const optIdx = Number(b.dataset.opt);
+          const q = appData.questions.find((x) => x.id === qId);
+          if (!q) return;
+          quizState.answers[qId] = quizState.mode === "instant"
+            ? { value: optIdx, checked: true, isCorrect: optIdx === q.correctIndex }
+            : { value: optIdx, checked: false, isCorrect: false };
+          renderQuiz();
+        });
+      });
+
+      listEl.querySelectorAll(".numeric-input").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const qId = Number(inp.dataset.qid);
+          const err = $(`numErr_${qId}`);
+          if (err) err.style.display = "none";
+          quizState.answers[qId] = { ...(quizState.answers[qId] || {}), rawText: inp.value, checked: false };
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && quizState.mode === "instant") {
+            e.preventDefault();
+            checkNumeric(Number(inp.dataset.qid));
+          }
+        });
+      });
+
+      listEl.querySelectorAll(".num-chk-btn").forEach((b) => {
+        b.addEventListener("click", () => checkNumeric(Number(b.dataset.qid)));
+      });
+    }
+
+    function checkNumeric(qId) {
+      const q = appData.questions.find((x) => x.id === qId);
+      if (!q) return;
+      const raw = quizState.answers[qId]?.rawText ?? "";
+      const val = parseNum(raw);
+      const err = $(`numErr_${qId}`);
+      if (!Number.isFinite(val)) {
+        if (err) { err.textContent = "Введите число (можно через точку или запятую)."; err.style.display = "block"; }
+        return;
+      }
+      quizState.answers[qId] = {
+        rawText: raw,
+        value: val,
+        checked: true,
+        isCorrect: Math.abs(val - Number(q.correctNumber)) <= 1e-6
+      };
+      renderQuiz();
+    }
+
+    $("modeInstantBtn").addEventListener("click", () => {
+      attemptRecorded = false;
+      quizState.mode = "instant"; quizState.examSubmitted = false; quizState.answers = {};
+      $("modeInstantBtn").classList.add("active"); $("modeExamBtn").classList.remove("active");
+      renderQuiz();
+    });
+    $("modeExamBtn").addEventListener("click", () => {
+      attemptRecorded = false;
+      quizState.mode = "exam"; quizState.examSubmitted = false; quizState.answers = {};
+      $("modeExamBtn").classList.add("active"); $("modeInstantBtn").classList.remove("active");
+      renderQuiz();
+    });
+    $("finishExamBtn").addEventListener("click", () => {
+      appData.questions.forEach((q) => {
+        const a = quizState.answers[q.id];
+        if (!a) { quizState.answers[q.id] = {checked:true,isCorrect:false}; return; }
+        if (q.type === "single") { a.isCorrect = a.value === q.correctIndex; a.checked = true; }
+        else { const n = parseNum(a.rawText || ""); a.value = n; a.isCorrect = Number.isFinite(n) && Math.abs(n - Number(q.correctNumber)) <= 1e-6; a.checked = true; }
+      });
+      quizState.examSubmitted = true;
+      renderQuiz();
+    });
+    $("resetQuizBtn").addEventListener("click", () => {
+      attemptRecorded = false; quizState.answers = {}; quizState.examSubmitted = false; renderQuiz();
+    });
+    $("repeatErrorsBtn").addEventListener("click", () => {
+      const wrong = appData.questions.filter(question => quizState.answers[question.id]?.checked && !quizState.answers[question.id]?.isCorrect);
+      if (!wrong.length) { alert("Пока нет проверенных ответов с ошибками."); return; }
+      wrong.forEach(question => { delete quizState.answers[question.id]; });
+      attemptRecorded = false;
+      quizState.examSubmitted = false;
+      renderQuiz();
+      const firstWrong = appData.questions.findIndex(question => question.id === wrong[0].id);
+      $("questionList").children[firstWrong]?.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+
+    // Summary + Embedded Neural VITS Audio Overview
+    function renderSummary() {
+      const audioBox = $("audioOverviewContainer");
+      if (appData.meta?.audioSummary) {
+        audioBox.style.display = "block";
+        audioBox.innerHTML = `
+          <div class="audio-overview-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong style="color:var(--accent);">🔊 Голосовой аудиоконспект темы</strong>
+                <span class="modality-tag" style="margin-left:6px;">Модель №2 • Piper VITS Neural TTS (Text → Speech)</span>
+              </div>
+              <span style="font-size:11.5px; color:var(--ink-muted);">Работает офлайн</span>
+            </div>
+            <audio controls preload="metadata" src="${escapeHtml(appData.meta.audioSummary)}"></audio>
+            ${appData.meta.audioSummaryScript ? `<details style="font-size:12px; color:var(--ink-secondary);"><summary style="cursor:pointer;">Текст диктора</summary><p style="margin:6px 0 0;">${escapeHtml(appData.meta.audioSummaryScript)}</p></details>` : ""}
+          </div>
+        `;
+      } else {
+        audioBox.style.display = "none";
+        audioBox.innerHTML = "";
+      }
+
+      const items = Array.isArray(appData.summary) ? appData.summary : [];
+      $("summaryGrid").innerHTML = items.map((s, idx) => `
+        <article class="formula-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <h3>${escapeHtml(s.title)}</h3>
+            ${(!IS_STANDALONE_EXPORT && studioServerOnline) ? `<button type="button" class="btn btn-sm summary-tts-btn" data-sidx="${idx}" style="padding:3px 8px; font-size:11px;" title="Озвучить правило (Piper VITS)">🔊</button>` : ""}
+          </div>
+          <div class="formula-display">${escapeHtml(s.formula)}</div>
+          <p class="formula-note">${escapeHtml(s.note)}</p>
+        </article>
+      `).join("");
+
+      $("summaryGrid").querySelectorAll(".summary-tts-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const s = items[Number(btn.dataset.sidx)];
+          if (s) speakWithNeuralTts(`${s.title}. ${s.formula}. ${s.note}`, btn);
+        });
+      });
+    }
+
+    // Inline Human Review & Diff Logger
+    function computeDiffs() {
+      const diffs = [];
+      (appData.flashcards || []).forEach((c, idx) => {
+        const orig = rawAiSnapshot.flashcards?.[idx];
+        if (!orig) return;
+        if (c.front !== orig.front) diffs.push({ where: `Карточка №${c.id} (вопрос)`, before: orig.front, after: c.front });
+        if (c.back !== orig.back) diffs.push({ where: `Карточка №${c.id} (ответ)`, before: orig.back, after: c.back });
+      });
+      (appData.questions || []).forEach((q, idx) => {
+        const orig = rawAiSnapshot.questions?.[idx];
+        if (!orig) return;
+        if (q.prompt !== orig.prompt) diffs.push({ where: `Задание №${q.id} (условие)`, before: orig.prompt, after: q.prompt });
+        if (q.type === "numeric" && String(q.correctNumber) !== String(orig.correctNumber)) {
+          diffs.push({ where: `Задание №${q.id} (ответ)`, before: String(orig.correctNumber), after: String(q.correctNumber) });
+        }
+        if (q.type === "single" && Number(q.correctIndex) !== Number(orig.correctIndex)) {
+          diffs.push({
+            where: `Задание №${q.id} (верный вариант)`,
+            before: orig.options?.[orig.correctIndex] ?? String(orig.correctIndex),
+            after: q.options?.[q.correctIndex] ?? String(q.correctIndex)
+          });
+        }
+        if (q.explanation !== orig.explanation) {
+          diffs.push({ where: `Задание №${q.id} (разбор)`, before: orig.explanation, after: q.explanation });
+        }
+        (q.options || []).forEach((option, index) => {
+          if (option !== orig.options?.[index]) diffs.push({where:`Задание №${q.id} (вариант ${index+1})`,before:String(orig.options?.[index] ?? ""),after:option});
+        });
+      });
+      return diffs;
+    }
+
+    function updateDiffCounter() {
+      $("diffCounterTab").textContent = String(computeDiffs().length);
+    }
+
+    async function persistEditsQuietly(confirmReview = false) {
+      appData.meta.reviewed = confirmReview;
+      updateNotice();
+      updateDiffCounter();
+      renderFlashcards();
+      renderQuiz();
+      if (IS_STANDALONE_EXPORT || !studioServerOnline || showcaseActive) {
+        $("saveStatus").textContent = showcaseActive
+          ? "Обновлено в интерактивном демо-режиме (в памяти браузера)"
+          : "Обновлено локально в браузере";
+        if (showcaseActive) renderDemoShowcase();
+        return;
+      }
+      const payload = JSON.stringify({ trainerData: appData, confirmReview });
+      $("saveStatus").textContent = "Сохраняем…";
+      saveQueue = saveQueue.catch(() => {}).then(async () => {
+        const response = await fetch("/api/save-edits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Не удалось сохранить правки");
+        $("saveStatus").textContent = "Сохранено";
+      });
+      try { await saveQueue; } catch (error) { $("saveStatus").textContent = error.message; }
+    }
+
+    function renderGroundingBadge(score, level) {
+      if (typeof score !== "number") return "";
+      const lvl = level || (score >= 72 ? "high" : (score >= 55 ? "medium" : "low"));
+      const cls = lvl === "high" ? "grounding-high" : (lvl === "medium" ? "grounding-medium" : "grounding-low");
+      const label = lvl === "low"
+        ? `⚠ Низкая опора: ${score}% — проверьте на галлюцинации`
+        : `Опора на источник (Embeddings): ${score}%`;
+      return `<span class="grounding-pill ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function describeRawQuestionDiff(q, orig) {
+      if (!orig) return "";
+      const notes = [];
+      if (q.prompt !== orig.prompt) {
+        notes.push(`исходный вопрос ИИ: «${orig.prompt.slice(0, 140)}${orig.prompt.length > 140 ? "…" : ""}»`);
+      }
+      if (q.type === "numeric" && String(q.correctNumber) !== String(orig.correctNumber)) {
+        notes.push(`сырой ответ ИИ: ${orig.correctNumber} ${orig.unit || ""} → исправлено человеком на: ${q.correctNumber} ${q.unit || ""}`);
+      } else if (q.type === "single" && orig.type === "numeric") {
+        notes.push(`ИИ сгенерировал некорректную числовую задачу (ответ ${orig.correctNumber}) → заменено человеком на концептуальный вопрос по источнику`);
+      } else if (q.type === "single" && Number(q.correctIndex) !== Number(orig.correctIndex)) {
+        const beforeOpt = orig.options?.[orig.correctIndex] ?? orig.correctIndex;
+        const afterOpt = q.options?.[q.correctIndex] ?? q.correctIndex;
+        notes.push(`сырой выбор ИИ: «${beforeOpt}» → исправлено человеком на: «${afterOpt}»`);
+      }
+      return notes.join(" · ");
+    }
+
+    function renderReviewEditor() {
+      if (IS_STANDALONE_EXPORT && !IS_DEMO_SHOWCASE) return;
+      const gBar = $("groundingSummaryBar");
+      const scoredQs = (appData.questions || []).filter((q) => typeof q.groundingScore === "number");
+      if (scoredQs.length) {
+        const avg = Math.round(scoredQs.reduce((acc, q) => acc + q.groundingScore, 0) / scoredQs.length);
+        const lowCount = scoredQs.filter((q) => q.groundingScore < 55).length;
+        const quoteCount = (appData.questions || []).filter((q) => q.sourceQuote).length;
+        gBar.innerHTML = `
+          <div class="review-item" style="padding:14px 18px; margin-bottom:0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <strong>Модель №3 (Векторный верификатор Multilingual-MiniLM, 384-D):</strong>
+              <span style="font-size:0.88rem; color:var(--ink-secondary); margin-left:6px;">
+                средняя опора на конспект <strong>${avg}%</strong> • дословных цитат найдено: <strong>${quoteCount}/${appData.questions.length}</strong>
+              </span>
+            </div>
+            ${lowCount > 0
+              ? `<span class="grounding-pill grounding-low">⚠ Подозрительных вопросов: ${lowCount}</span>`
+              : `<span class="grounding-pill grounding-high">✓ Все вопросы опираются на конспект</span>`}
+          </div>
+        `;
+      } else {
+        gBar.innerHTML = "";
+      }
+
+      const box = $("reviewEditorList");
+      const questionsHtml = `<h3 style="margin:0 0 0.75rem;">Задания теста (${(appData.questions || []).length})</h3>` + (appData.questions || []).map((q, idx) => {
+        const origQ = rawAiSnapshot?.questions?.[idx];
+        const diffSummary = describeRawQuestionDiff(q, origQ);
+        const isEdited = Boolean(diffSummary);
+        const ansField = q.type === "numeric"
+          ? `<div class="review-field"><label>Числовой ответ (${escapeHtml(q.unit || "число")}):</label><input type="number" step="any" class="rev-num" data-idx="${idx}" value="${escapeHtml(q.correctNumber)}" /></div>`
+          : `<div class="review-field"><label>Правильный вариант:</label><select class="rev-sel" data-idx="${idx}">${
+              (q.options || []).map((o, oi) => `<option value="${oi}" ${q.correctIndex === oi ? "selected" : ""}>${oi + 1}) ${escapeHtml(o)}</option>`).join("")
+            }</select></div>`;
+        return `
+          <div class="review-item ${isEdited ? "edited" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.5rem;">
+              <div style="font-weight:700; color:var(--accent);">
+                Задание №${q.id} • ${escapeHtml(q.topic)}
+                ${isEdited ? `<span class="grounding-pill grounding-high" style="margin-left:6px;">✎ Исправлено человеком</span>` : ""}
+              </div>
+              ${renderGroundingBadge(q.groundingScore, q.groundingLevel)}
+            </div>
+            ${isEdited ? `<div class="raw-ai-diff-note"><strong>До проверки человеком:</strong> ${escapeHtml(diffSummary)}</div>` : ""}
+            ${q.sourceQuote ? `<blockquote class="source-quote" style="margin:0 0 10px; font-size:12px;"><strong>Цитата из конспекта:</strong> ${escapeHtml(q.sourceQuote)}</blockquote>` : ""}
+            <div class="review-field">
+              <label>Вопрос:</label>
+              <textarea rows="2" class="rev-prompt" data-idx="${idx}">${escapeHtml(q.prompt)}</textarea>
+            </div>
+            ${ansField}
+            ${(q.options || []).map((option, optionIndex) => `<div class="review-field"><label>Вариант ${optionIndex+1}</label><input class="rev-option" data-idx="${idx}" data-option="${optionIndex}" value="${escapeHtml(option)}"></div>`).join("")}
+            <div class="review-field" style="margin-bottom:0;">
+              <label>Разбор:</label>
+              <textarea rows="2" class="rev-exp" data-idx="${idx}">${escapeHtml(q.explanation)}</textarea>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const cardsHtml = `<h3 style="margin:1.5rem 0 0.75rem;">Флеш-карточки (${(appData.flashcards || []).length})</h3>` + (appData.flashcards || []).map((c, idx) => `
+        <div class="review-item">
+          <div style="font-weight:700; margin-bottom:0.5rem; color:var(--ok);">Карточка №${c.id} • ${escapeHtml(c.tag || "")}</div>
+          <div class="review-field">
+            <label>Вопрос карточки:</label>
+            <textarea rows="2" class="rev-c-front" data-idx="${idx}">${escapeHtml(c.front)}</textarea>
+          </div>
+          <div class="review-field" style="margin-bottom:0;">
+            <label>Ответ на обороте:</label>
+            <textarea rows="2" class="rev-c-back" data-idx="${idx}">${escapeHtml(c.back)}</textarea>
+          </div>
+        </div>
+      `).join("");
+
+      box.innerHTML = questionsHtml + cardsHtml;
+      box.querySelectorAll(".rev-option").forEach(element => element.addEventListener("change", () => {
+        appData.questions[Number(element.dataset.idx)].options[Number(element.dataset.option)] = element.value;
+        persistEditsQuietly();
+      }));
+
+      box.querySelectorAll(".rev-c-front").forEach((el) => el.addEventListener("change", () => {
+        appData.flashcards[Number(el.dataset.idx)].front = el.value;
+        persistEditsQuietly();
+      }));
+      box.querySelectorAll(".rev-c-back").forEach((el) => el.addEventListener("change", () => {
+        appData.flashcards[Number(el.dataset.idx)].back = el.value;
+        persistEditsQuietly();
+      }));
+
+      box.querySelectorAll(".rev-prompt").forEach((el) => el.addEventListener("change", () => {
+        appData.questions[Number(el.dataset.idx)].prompt = el.value;
+        persistEditsQuietly();
+      }));
+      box.querySelectorAll(".rev-exp").forEach((el) => el.addEventListener("change", () => {
+        appData.questions[Number(el.dataset.idx)].explanation = el.value;
+        persistEditsQuietly();
+      }));
+      box.querySelectorAll(".rev-num").forEach((el) => el.addEventListener("change", () => {
+        appData.questions[Number(el.dataset.idx)].correctNumber = Number(el.value);
+        persistEditsQuietly();
+      }));
+      box.querySelectorAll(".rev-sel").forEach((el) => el.addEventListener("change", () => {
+        appData.questions[Number(el.dataset.idx)].correctIndex = Number(el.value);
+        persistEditsQuietly();
+      }));
+    }
+
+    const DEFAULT_FOUR_MODELS = [
+      {
+        id: "vision",
+        slot: 1,
+        kind: "Компьютерное зрение (VLM)",
+        modality: "Image → Text",
+        architecture: "ViT Vision Encoder + Multimodal Projector",
+        model: "Qwen3.5-9B-Vision (mmproj-BF16)",
+        role: "Оптическое распознавание фото тетрадных конспектов, формул и сканов PDF без текстового слоя",
+        ready: true
+      },
+      {
+        id: "audio",
+        slot: 2,
+        kind: "Речевые нейросети (ASR + Neural TTS)",
+        modality: "Speech ↔ Text",
+        architecture: "Whisper Transformer (CTranslate2) + VITS Neural Vocoder (ONNX)",
+        model: "Faster-Whisper (base int8) + Piper VITS (ru_RU-irina)",
+        role: "Расшифровка аудиозаписей уроков / диктовки с микрофона и нейросетевая озвучка конспекта и карточек",
+        ready: true
+      },
+      {
+        id: "embeddings",
+        slot: 3,
+        kind: "Векторная модель эмбеддингов (RAG & Верификатор)",
+        modality: "Text → 384-D Dense Vector",
+        architecture: "12-слойный трансформер Bi-Encoder (ONNX Runtime)",
+        model: "paraphrase-multilingual-MiniLM-L12-v2",
+        role: "Семантический RAG-отбор фрагментов конспекта, поиск дословных цитат и оценка риска галлюцинаций (Grounding %)",
+        ready: true
+      },
+      {
+        id: "llm",
+        slot: 4,
+        kind: "Генеративная языковая модель (Causal LLM)",
+        modality: "Text → Structured JSON",
+        architecture: "Авторегрессионный декодер-трансформер",
+        model: "Qwen 3.5-9B (Q4_K_M • CUDA GPU)",
+        role: "Педагогический синтез опорных правил, флеш-карточек, дистракторов, расчётных задач и разборов",
+        ready: true
+      }
+    ];
+
+    function renderModelsPanel() {
+      const grid = $("modelsCatalogGrid");
+      const runBox = $("currentRunPipelineBox");
+      if (!grid || !runBox) return;
+
+      const catalog = studioAiCatalog.length ? studioAiCatalog : DEFAULT_FOUR_MODELS;
+      const usedSteps = Array.isArray(appData.meta?.aiPipeline) ? appData.meta.aiPipeline : [];
+      const usedIds = new Set(usedSteps.map((s) => String(s.id || "")));
+
+      grid.innerHTML = catalog.map((m) => {
+        const isUsed = usedIds.has(m.id) || (m.id === "audio" && (usedIds.has("audio_asr") || usedIds.has("audio_tts")));
+        return `
+          <article class="ai-model-card ${isUsed ? "used" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="ai-slot-tag">ВИД №${m.slot}</span>
+              <span class="modality-tag">${escapeHtml(m.modality)}</span>
+            </div>
+            <strong style="font-size:0.98rem;">${escapeHtml(m.kind)}</strong>
+            <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--accent); font-weight:600;">${escapeHtml(m.model)}</div>
+            <div style="font-size:11.5px; color:var(--ink-muted);">Архитектура: ${escapeHtml(m.architecture)}</div>
+            <p style="margin:4px 0 0; font-size:12.5px; color:var(--ink-secondary); flex:1;">${escapeHtml(m.role)}</p>
+            <div style="margin-top:6px; font-size:11.5px; font-weight:600; color:${isUsed ? "var(--ok)" : "var(--ink-muted)"};">
+              ${isUsed ? "✓ Задействована в текущем тренажёре" : (m.ready ? "● Готова к работе в студии" : "○ Ожидает подключения")}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      if (usedSteps.length) {
+        runBox.innerHTML = `
+          <div class="q-card" style="padding:20px;">
+            <h3 style="margin:0 0 10px; font-size:1.05rem;">Журнал работы ИИ-моделей для текущей темы («${escapeHtml(appData.meta?.title || "")}»)</h3>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              ${usedSteps.map((s, i) => `
+                <div style="padding:10px 12px; border-radius:8px; background:var(--bg-subtle); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+                  <div>
+                    <strong>${i + 1}. ${escapeHtml(s.kind || s.id)}</strong>
+                    <span class="modality-tag" style="margin-left:6px;">${escapeHtml(s.modality || "")}</span>
+                    <div style="font-size:12px; color:var(--ink-secondary); margin-top:3px;">
+                      Модель: <code>${escapeHtml(s.model || "")}</code> — ${escapeHtml(s.details || "")}
+                    </div>
+                  </div>
+                  <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--accent);">${Number(s.elapsedSeconds || 0).toFixed(2)} с</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        runBox.innerHTML = `
+          <div class="q-card" style="padding:18px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div style="font-size:0.9rem; color:var(--ink-secondary);">
+                Сейчас открыт предзагруженный набор данных. Нажмите <strong>«+ Создать тренажёр»</strong> и загрузите фото конспекта, аудиозапись урока или документ, чтобы увидеть живую телеметрию всех 4 моделей.
+              </div>
+              ${(!IS_STANDALONE_EXPORT && studioServerOnline) ? `<button type="button" class="btn btn-primary btn-sm" id="openModalFromModelsBtn">+ Проверить конвейер</button>` : ""}
+            </div>
+          </div>
+        `;
+        $("openModalFromModelsBtn")?.addEventListener("click", openUploadModal);
+      }
+    }
+
+    $("downloadDiffLogBtn").addEventListener("click", () => {
+      const diffs = computeDiffs();
+      const usedSteps = Array.isArray(appData.meta?.aiPipeline) ? appData.meta.aiPipeline : [];
+      const lines = [
+        `# Лог проверки человеком (Паспорт ИИ-конвейера из 4 видов моделей)`,
+        `Тема: **${appData.meta?.title || ""}**`,
+        `Основная LLM: **${appData.meta.model || "не зафиксирована"}** | Средняя опора на конспект (Embeddings): **${appData.meta.avgGroundingScore ?? "—"}%** | Внесено исправлений: **${diffs.length}**`,
+        `Демонстрационные данные: ${appData.meta.demo ? "да" : "нет"}. Проверка подтверждена пользователем: ${appData.meta.reviewed ? "да" : "нет"}.`,
+        ``
+      ];
+      if (usedSteps.length) {
+        lines.push(`## Задействованные ИИ-модели внутри продукта`);
+        usedSteps.forEach((s, idx) => {
+          lines.push(`${idx + 1}. **${s.kind}** (\`${s.modality}\`) — \`${s.model}\` (${s.elapsedSeconds} с): ${s.details}`);
+        });
+        lines.push(``);
+      }
+      lines.push(
+        `## Правки проверяющего человека`,
+        `| Задание | Сгенерировала модель ИИ | Исправил человек |`,
+        `| :--- | :--- | :--- |`
+      );
+      if (!diffs.length) {
+        lines.push(`| — | Правки не зафиксированы | Это не подтверждает корректность заданий |`);
+      } else {
+        diffs.forEach((d) => lines.push(`| ${d.where} | ${d.before.replace(/\|/g, "/")} | ${d.after.replace(/\|/g, "/")} |`));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "паспорт_проверки_человеком.md";
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Modal & Streaming Local Qwen Generation
+    function setModalStatus(type, msg) {
+      const el = $("modalStatusMsg");
+      if (!type) { el.className = "status-msg"; el.textContent = ""; return; }
+      el.className = `status-msg ${type}`;
+      el.textContent = msg;
+    }
+
+    function renderIntakeBanner(telemetry, previewHtml = "") {
+      const banner = $("intakeTelemetryBanner");
+      if (!banner) return;
+      if (!telemetry) {
+        banner.className = "intake-banner";
+        banner.innerHTML = "";
+        return;
+      }
+      banner.className = "intake-banner active";
+      banner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong>✓ ${escapeHtml(telemetry.kind)} (${escapeHtml(telemetry.modality)})</strong>
+          <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--accent); font-weight:700;">${Number(telemetry.elapsedSeconds || 0).toFixed(2)} с</span>
+        </div>
+        <div style="margin-top:3px; color:var(--ink-secondary);">
+          Модель: <code>${escapeHtml(telemetry.model)}</code> — ${escapeHtml(telemetry.details || "")}
+        </div>
+        ${previewHtml}
+      `;
+    }
+
+    function stopMicIfRecording() {
+      if (micTimerId) { clearInterval(micTimerId); micTimerId = null; }
+      if (micRecorder && micRecorder.state !== "inactive") {
+        try { micRecorder.stop(); } catch {}
+      }
+      if (micStream) {
+        micStream.getTracks().forEach((t) => t.stop());
+        micStream = null;
+      }
+      const btn = $("micRecordBtn");
+      if (btn) {
+        btn.classList.remove("btn-rec-active");
+        btn.textContent = "🎙 Надиктовать с микрофона";
+      }
+    }
+
+    function openUploadModal() {
+      setModalStatus(null, "");
+      $("genProgressBox").classList.remove("active");
+      $("uploadModal").classList.add("open");
+      $("conspectInputArea").focus();
+    }
+
+    function closeUploadModal() {
+      if (generationBusy) return;
+      stopMicIfRecording();
+      $("uploadModal").classList.remove("open");
+      $("openUploadModalBtn").focus();
+    }
+
+    $("openUploadModalBtn")?.addEventListener("click", openUploadModal);
+    $("closeModalBtn")?.addEventListener("click", closeUploadModal);
+    $("uploadModal")?.addEventListener("click", (e) => {
+      if (e.target === $("uploadModal")) closeUploadModal();
+    });
+
+    $("copyNlmPromptBtn")?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(NOTEBOOKLM_PROMPT);
+        setModalStatus("ok", "Промпт для NotebookLM скопирован в буфер обмена.");
+      } catch {
+        setModalStatus("err", "Не удалось скопировать промпт.");
+      }
+    });
+
+    const MAX_CLIENT_FILES = 12;
+    let uploadedThumbUrls = [];
+    let uploadedPageCount = 0;
+
+    function resetIntakeState() {
+      lastIntakeTelemetry = null;
+      uploadedPageCount = 0;
+      uploadedThumbUrls = [];
+      renderIntakeBanner(null);
+    }
+
+    $("clearConspectBtn")?.addEventListener("click", () => {
+      $("conspectInputArea").value = "";
+      $("pickedFileName").textContent = "Можно выделить сразу всю пачку фото тетради, перетащить их мышью или вставлять скриншоты подряд через Ctrl+V";
+      setModalStatus(null, "");
+      resetIntakeState();
+    });
+
+    function buildThumbGalleryHtml() {
+      if (!uploadedThumbUrls.length) return "";
+      return `<div class="thumb-strip">${uploadedThumbUrls.map((u, idx) => `<img src="${u}" alt="Снимок ${idx + 1}" title="Снимок ${idx + 1}" />`).join("")}</div>`;
+    }
+
+    async function uploadFilesBatch(rawFiles, customAudioPreviewHtml = "") {
+      const files = [...(rawFiles || [])].filter(Boolean);
+      if (!files.length || generationBusy) return;
+      if (files.length > MAX_CLIENT_FILES) {
+        setModalStatus("err", `Можно выбрать не более ${MAX_CLIENT_FILES} фото/файлов за один раз (выбрано: ${files.length}).`);
+        return;
+      }
+
+      const appendEnabled = Boolean($("appendPagesToggle")?.checked) && $("conspectInputArea").value.trim().length > 0;
+      if (!appendEnabled) {
+        $("conspectInputArea").value = "";
+        resetIntakeState();
+      }
+
+      setModalStatus(null, "");
+      let totalPii = 0;
+      let batchElapsed = Number(lastIntakeTelemetry?.elapsedSeconds || 0);
+      let activeTelemetryModel = lastIntakeTelemetry;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const lower = (file.name || "").toLowerCase();
+        const isImg = /\.(png|jpg|jpeg|webp|bmp|tif|tiff|gif)$/.test(lower) || (file.type && file.type.startsWith("image/"));
+        const isAud = /\.(mp3|wav|ogg|webm|m4a|flac|aac)$/.test(lower);
+        const stepPrefix = files.length > 1 ? `[${i + 1}/${files.length}] ` : "";
+        const stageHint = isImg
+          ? "Модель №1 (Vision VLM): распознаём текст и формулы…"
+          : (isAud ? "Модель №2 (Faster-Whisper ASR): переводим речь в текст…" : "Читаем документ…");
+
+        $("pickedFileName").textContent = `${stepPrefix}${file.name} — ${stageHint}`;
+
+        const fd = new FormData();
+        fd.append("file", file);
+        try {
+          const res = await fetch("/api/parse-file", { method: "POST", body: fd });
+          const data = await res.json();
+          if (!res.ok) {
+            setModalStatus("err", `${stepPrefix}${data.error || "Ошибка чтения файла."}`);
+            return;
+          }
+
+          uploadedPageCount += 1;
+          totalPii += Number(data.piiRemovedCount || 0);
+          if (isImg) {
+            uploadedThumbUrls.push(URL.createObjectURL(file));
+          }
+
+          const existing = $("conspectInputArea").value.trim();
+          const needPageHeader = files.length > 1 || existing.length > 0;
+          const blockHeader = needPageHeader ? `--- Страница ${uploadedPageCount} (${data.filename}) ---\n` : "";
+          $("conspectInputArea").value = existing
+            ? `${existing}\n\n${blockHeader}${data.text}`
+            : `${blockHeader}${data.text}`;
+
+          if (data.inputTelemetry) {
+            batchElapsed = Number((batchElapsed + Number(data.inputTelemetry.elapsedSeconds || 0)).toFixed(2));
+            activeTelemetryModel = {
+              ...data.inputTelemetry,
+              elapsedSeconds: batchElapsed,
+              details: uploadedPageCount > 1
+                ? `Распознано страниц/файлов: ${uploadedPageCount}, суммарный объём: ${$("conspectInputArea").value.length} симв.`
+                : data.inputTelemetry.details
+            };
+            lastIntakeTelemetry = activeTelemetryModel;
+          }
+
+          const previewHtml = customAudioPreviewHtml || buildThumbGalleryHtml();
+          renderIntakeBanner(lastIntakeTelemetry, previewHtml);
+        } catch (err) {
+          setModalStatus("err", `Не удалось обработать «${file.name}»: ${err.message}`);
+          return;
+        }
+      }
+
+      const totalChars = $("conspectInputArea").value.length;
+      const piiMsg = totalPii > 0 ? ` (удалены чужие ФИО/школа: ${totalPii} стр.)` : "";
+      const summaryLabel = files.length > 1
+        ? `✓ Распознано файлов: ${files.length} (всего стр.: ${uploadedPageCount}, ${totalChars} симв.)${piiMsg}`
+        : `✓ «${files[0].name}» обработан (всего стр.: ${uploadedPageCount}, ${totalChars} симв.)${piiMsg}`;
+      $("pickedFileName").textContent = summaryLabel;
+      setModalStatus("ok", `${summaryLabel}. Можно добавить ещё снимки или нажать «Создать тренажёр».`);
+    }
+
+    $("topicFileInput")?.addEventListener("change", async (e) => {
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      await uploadFilesBatch(files);
+      e.target.value = "";
+    });
+
+    // Перетаскивание (Drag & Drop) сразу нескольких фото на зону загрузки
+    const dropzoneEl = $("uploadDropzone");
+    if (dropzoneEl) {
+      ["dragenter", "dragover"].forEach((evName) => {
+        dropzoneEl.addEventListener(evName, (e) => {
+          e.preventDefault();
+          dropzoneEl.classList.add("drag-over");
+        });
+      });
+      ["dragleave", "drop"].forEach((evName) => {
+        dropzoneEl.addEventListener(evName, (e) => {
+          e.preventDefault();
+          dropzoneEl.classList.remove("drag-over");
+        });
+      });
+      dropzoneEl.addEventListener("drop", async (e) => {
+        const dropped = [...(e.dataTransfer?.files || [])];
+        if (dropped.length) await uploadFilesBatch(dropped);
+      });
+    }
+
+    // Вставка одного или нескольких скриншотов конспекта подряд по Ctrl+V
+    window.addEventListener("paste", async (e) => {
+      if (!$("uploadModal")?.classList.contains("open") || generationBusy) return;
+      const items = [...(e.clipboardData?.items || [])].filter((it) => it.type && it.type.startsWith("image/"));
+      if (!items.length) return;
+      e.preventDefault();
+      const pastedFiles = items.map((it, idx) => {
+        const blob = it.getAsFile();
+        if (!blob) return null;
+        const ext = blob.type.split("/")[1] || "png";
+        return new File([blob], `скриншот_${uploadedPageCount + idx + 1}.${ext}`, { type: blob.type });
+      }).filter(Boolean);
+      if (pastedFiles.length) await uploadFilesBatch(pastedFiles);
+    });
+
+    // Диктовка конспекта с микрофона -> Faster-Whisper ASR
+    $("micRecordBtn")?.addEventListener("click", async () => {
+      const btn = $("micRecordBtn");
+      if (micRecorder && micRecorder.state === "recording") {
+        stopMicIfRecording();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setModalStatus("err", "Запись с микрофона недоступна в этом браузере. Загрузите аудиофайл (.mp3/.wav) или нажмите «Демо-аудио урока».");
+        return;
+      }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micChunks = [];
+        const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
+        micRecorder = mime ? new MediaRecorder(micStream, { mimeType: mime }) : new MediaRecorder(micStream);
+        micRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) micChunks.push(ev.data); };
+        micRecorder.onstop = async () => {
+          const recBlob = new Blob(micChunks, { type: micRecorder.mimeType || "audio/webm" });
+          if (recBlob.size < 400) return;
+          const file = new File([recBlob], "voice_conspect.webm", { type: recBlob.type });
+          const url = URL.createObjectURL(recBlob);
+          const previewHtml = `<div style="margin-top:8px;"><audio controls src="${url}" style="height:32px; width:100%;"></audio></div>`;
+          await uploadFilesBatch([file], previewHtml);
+        };
+        micRecorder.start();
+        micStartAt = Date.now();
+        btn.classList.add("btn-rec-active");
+        btn.textContent = "⏹ Остановить запись (0 с)";
+        micTimerId = setInterval(() => {
+          const sec = Math.round((Date.now() - micStartAt) / 1000);
+          btn.textContent = `⏹ Остановить запись (${sec} с)`;
+        }, 500);
+      } catch (err) {
+        setModalStatus("err", "Нет доступа к микрофону. Вы можете загрузить готовый аудиофайл или нажать «Демо-аудио урока».");
+      }
+    });
+
+    async function runSampleMultimodal(kind) {
+      if (generationBusy) return;
+      const isPhoto = kind === "photo";
+      const btn = isPhoto ? $("samplePhotoBtn") : $("sampleAudioBtn");
+      const origText = btn.textContent;
+      btn.disabled = true;
+      setModalStatus(null, "");
+      renderIntakeBanner(null);
+      $("pickedFileName").textContent = isPhoto
+        ? "Модель №1 (Qwen3.5-9B-Vision): распознаём текст и формулы с демо-фото конспекта…"
+        : "Модель №2 (Faster-Whisper ASR): расшифровываем демо-аудиозапись урока…";
+      try {
+        const data = await requestJson("/api/parse-sample", { kind });
+        $("conspectInputArea").value = data.text;
+        lastIntakeTelemetry = data.inputTelemetry || null;
+        const previewHtml = isPhoto
+          ? `<div style="margin-top:8px;"><img src="${escapeHtml(data.previewUrl)}" alt="Демо-фото конспекта" style="max-height:115px; border-radius:6px; border:1px solid var(--border-soft);" /></div>`
+          : `<div style="margin-top:8px;"><audio controls src="${escapeHtml(data.previewUrl)}" style="height:32px; width:100%;"></audio></div>`;
+        renderIntakeBanner(lastIntakeTelemetry, previewHtml);
+        $("pickedFileName").textContent = `✓ Образец «${data.filename}» распознан (${data.charCount} симв.)`;
+        setModalStatus("ok", `Текст успешно извлечён нейросетью! Нажмите «Создать тренажёр», чтобы запустить остальные модели конвейера.`);
+      } catch (err) {
+        setModalStatus("err", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    $("samplePhotoBtn")?.addEventListener("click", () => runSampleMultimodal("photo"));
+    $("sampleAudioBtn")?.addEventListener("click", () => runSampleMultimodal("audio"));
+    $("conspectInputArea")?.addEventListener("input", () => {
+      // Если пользователь полностью очистил поле — сбрасываем телеметрию входного файла
+      if (!$("conspectInputArea").value.trim()) {
+        resetIntakeState();
+      }
+    });
+
+    function updatePipelineStepper(activeSlot, doneSlots) {
+      document.querySelectorAll("#pipelineMiniSteps .p-step").forEach((el) => {
+        const slot = Number(el.dataset.slot);
+        el.classList.remove("active", "done");
+        if (doneSlots.has(slot)) el.classList.add("done");
+        if (slot === activeSlot) { el.classList.remove("done"); el.classList.add("active"); }
+      });
+    }
+
+    $("startQwenGenBtn")?.addEventListener("click", async () => {
+      const text = $("conspectInputArea").value.trim();
+      if (text.length < 40) {
+        setModalStatus("err", "Выберите файл, фото, аудио конспекта выше или вставьте текст урока (минимум 40 символов).");
+        return;
+      }
+
+      const btn = $("startQwenGenBtn");
+      btn.disabled = true;
+      generationBusy = true;
+      setModalStatus(null, "");
+      $("genProgressBox").classList.add("active");
+      $("genBarFill").style.width = "8%";
+      $("genPctText").textContent = "8%";
+      $("genStepText").textContent = "Запускаем конвейер из 4 видов ИИ-моделей…";
+
+      const doneSlots = new Set();
+      if (lastIntakeTelemetry?.id === "vision") doneSlots.add(1);
+      if (lastIntakeTelemetry?.id === "audio_asr") doneSlots.add(2);
+      updatePipelineStepper(3, doneSlots);
+
+      try {
+        const res = await fetch("/api/generate-stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sourceText: text,
+            count: Number($("questionCount").value),
+            difficulty: $("difficulty").value,
+            questionTypes: $("questionTypes").value,
+            enableAudioSummary: Boolean($("enableAudioSummary")?.checked),
+            inputTelemetry: lastIntakeTelemetry
+          })
+        });
+
+        if (!res.ok || !res.body) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || "Ошибка запуска генерации.");
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let completed = false;
+        let prevSlot = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const evt = JSON.parse(line);
+            if (evt.step === "error") {
+              throw new Error(evt.error || "Ошибка локальной модели.");
+            }
+            if (evt.activeSlot) {
+              if (prevSlot && prevSlot !== evt.activeSlot) doneSlots.add(prevSlot);
+              prevSlot = evt.activeSlot;
+              updatePipelineStepper(evt.activeSlot, doneSlots);
+            }
+            if (evt.progress !== undefined) {
+              $("genBarFill").style.width = `${evt.progress}%`;
+              $("genPctText").textContent = `${evt.progress}%`;
+            }
+            if (evt.message) {
+              $("genStepText").textContent = evt.message;
+            }
+            if (evt.step === "done" && evt.trainer) {
+              if (prevSlot) doneSlots.add(prevSlot);
+              updatePipelineStepper(null, doneSlots);
+              completed = true;
+              showcaseActive = false;
+              renderDemoShowcase();
+              initDataset(evt.trainer, true);
+              activateTab("tabBtnQuiz");
+              setTimeout(() => closeUploadModal(), 450);
+            }
+          }
+        }
+        if (!completed) throw new Error("Соединение прервалось до завершения генерации. Попробуйте снова.");
+      } catch (err) {
+        setModalStatus("err", err.message);
+      } finally {
+        generationBusy = false;
+        btn.disabled = false;
+      }
+    });
+
+    $("exportHtmlBtn")?.addEventListener("click", async () => {
+      try {
+        await saveQueue;
+        const res = await fetch("/api/export-html", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trainerData: appData })
+        });
+        if (!res.ok) throw new Error("Не удалось экспортировать HTML.");
+        const htmlText = await res.text();
+        const blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "student_trainer.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    $("exportShowcaseBtn")?.addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/export-showcase", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || "Не удалось экспортировать демо-стенд.");
+        }
+        const htmlText = await res.text();
+        const blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "demo_showcase_uchus.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    // Boot: load latest persisted trainer from backend if running locally
+    async function boot() {
+      if (IS_DEMO_SHOWCASE && showcaseCases.length) {
+        selectShowcaseCase(0);
+        return;
+      }
+      initDataset(EMBEDDED_DEFAULT_DATASET, true);
+      if (IS_STANDALONE_EXPORT) return;
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) return;
+        const state = await res.json();
+        studioServerOnline = true;
+        if (Array.isArray(state.aiModels) && state.aiModels.length) {
+          studioAiCatalog = state.aiModels;
+        }
+        if (state.currentTrainer?.questions?.length) {
+          initDataset(state.currentTrainer, true);
+          if (appData.meta?.runId) {
+            const original = await fetch(`/api/baseline/${encodeURIComponent(appData.meta.runId)}`);
+            if (original.ok) { rawAiSnapshot = await original.json(); renderReviewEditor(); updateDiffCounter(); }
+          }
+        } else {
+          renderModelsPanel();
+        }
+        $("localModelText").textContent = `4 ИИ-модели · ${state.connection.provider === "local" ? "Локально" : "API"} (${state.connection.model})`;
+      } catch {
+        // Если открыли index.html просто двойным кликом с диска без сервера — скрываем серверные кнопки
+        studioServerOnline = false;
+        $("localServerActions").style.display = "none";
+        $("localModelBadge").style.display = "none";
+        if (!IS_DEMO_SHOWCASE) {
+          $("tabBtnReview").style.display = "none";
+        }
+        $("speakCardBtn").style.display = "none";
+        renderSummary();
+        renderModelsPanel();
+      }
+    }
+
+    function updateNotice() {
+      const usedCount = Array.isArray(appData.meta?.aiPipeline) ? appData.meta.aiPipeline.length : 0;
+      const prefix = appData.meta?.demo
+        ? "Демонстрационный пример"
+        : (usedCount >= 3 ? `Создано конвейером ИИ (${usedCount} модели)` : "Создано с помощью ИИ");
+      appData.meta.aiNotice = prefix + (appData.meta.reviewed ? " • Проверка подтверждена пользователем" : " • Требует проверки");
+      $("aiNoticeBadge").querySelector("span:last-child").textContent = appData.meta.aiNotice;
+    }
+
+    function renderHistory() {
+      try {
+        const attempts = JSON.parse(localStorage.getItem("trainerAttempts") || "[]");
+        $("historyList").innerHTML = attempts.length ? attempts.map(attempt => `<div class="history-row"><div><strong>${escapeHtml(attempt.title)}</strong><div class="muted-note">${new Date(attempt.at).toLocaleString("ru-RU")}${attempt.demo ? " · Демо" : ""}</div><div class="muted-note">${escapeHtml((attempt.weak || []).join(" · "))}</div></div><strong>${Number(attempt.correct)} / ${Number(attempt.total)}</strong></div>`).join("") : '<p class="muted-note">Пройдите первый тест — здесь появится результат.</p>';
+      } catch { $("historyList").textContent = "История недоступна в этом браузере."; }
+    }
+
+    async function requestJson(path, payload) {
+      const response = await fetch(path, payload === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Не удалось выполнить запрос.");
+      return result;
+    }
+
+    $("demoBtn").addEventListener("click", async () => {
+      try {
+        await saveQueue;
+        const result = await requestJson("/api/demo", {});
+        if (Array.isArray(result.cases) && result.cases.length) {
+          showcaseCases = result.cases;
+          showcaseIoExpanded = true;
+          selectShowcaseCase(0);
+          $("demoShowcaseSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          initDataset(result, true);
+          activateTab("tabBtnCards");
+        }
+      } catch (error) { alert(error.message); }
+    });
+    $("confirmReviewBtn").addEventListener("click", () => {
+      if (confirm("Вы сверили все задания, ответы, карточки и конспект с источником?")) persistEditsQuietly(true);
+    });
+    $("settingsBtn").addEventListener("click", async () => {
+      $("settingsModal").classList.add("open");
+      $("providerSelect").focus();
+      try {
+        const config = await requestJson("/api/connection");
+        $("providerSelect").value = config.provider;
+        $("baseUrlInput").value = config.baseUrl;
+        $("modelInput").value = config.model;
+        $("apiKeyInput").value = "";
+        $("connectionStatus").textContent = config.hasKey ? "Ключ сохранён и защищён Windows." : "Ключ не сохранён.";
+      } catch (error) { $("connectionStatus").textContent = error.message; }
+    });
+    $("closeSettingsBtn").addEventListener("click", () => { $("settingsModal").classList.remove("open"); $("settingsBtn").focus(); });
+    $("providerSelect").addEventListener("change", () => {
+      const provider = $("providerSelect").value;
+      $("baseUrlInput").value = provider === "openrouter" ? "https://openrouter.ai/api/v1" : provider === "local" ? "http://127.0.0.1:8090/v1" : "";
+      $("modelInput").value = provider === "local" ? "qwen3.5-9b" : "";
+      $("apiKeyInput").value = "";
+      $("modelOptions").innerHTML = "";
+    });
+    async function saveConnection(clearKey = false) {
+      const config = await requestJson("/api/connection", {provider:$("providerSelect").value,baseUrl:$("baseUrlInput").value,model:$("modelInput").value,apiKey:$("apiKeyInput").value,clearKey});
+      $("apiKeyInput").value = "";
+      $("connectionStatus").textContent = config.hasKey ? "Настройки сохранены. Ключ защищён Windows." : "Настройки сохранены без ключа.";
+      $("localModelText").textContent = `${config.provider === "local" ? "Локально" : "Облачный API"} · ${config.model}`;
+    }
+    $("saveConnectionBtn").addEventListener("click", () => saveConnection().catch(error => { $("connectionStatus").textContent = error.message; }));
+    $("clearKeyBtn").addEventListener("click", () => saveConnection(true).catch(error => { $("connectionStatus").textContent = error.message; }));
+    $("testConnectionBtn").addEventListener("click", async () => {
+      try {
+        await saveConnection();
+        $("connectionStatus").textContent = "Проверяем подключение…";
+        const result = await requestJson("/api/models");
+        $("modelOptions").innerHTML = result.models.map(model => `<option value="${escapeHtml(model)}"></option>`).join("");
+        $("connectionStatus").textContent = `Подключение работает. Доступно моделей: ${result.models.length}. Генерация ещё не проверена.`;
+      } catch (error) { $("connectionStatus").textContent = error.message; }
+    });
+    document.addEventListener("keydown", event => {
+      const modal = document.querySelector(".modal-backdrop.open");
+      if (!modal) return;
+      if (event.key === "Escape") {
+        if (modal.id === "uploadModal") closeUploadModal();
+        else if (modal.id === "photoLightboxModal") closePhotoLightbox();
+        else $("closeSettingsBtn").click();
+      } else if (modal.id === "photoLightboxModal" && event.key === "ArrowLeft") {
+        event.preventDefault();
+        $("prevLightboxBtn").click();
+      } else if (modal.id === "photoLightboxModal" && event.key === "ArrowRight") {
+        event.preventDefault();
+        $("nextLightboxBtn").click();
+      }
+      if (event.key === "Tab") {
+        const controls = [...modal.querySelectorAll("button,input,select,textarea,a[href]")].filter(element => !element.disabled && element.offsetParent !== null);
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+    boot();
+  </script>
+</body>
+</html>

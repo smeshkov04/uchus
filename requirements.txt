@@ -1,0 +1,12 @@
+starlette==1.6.0
+uvicorn==0.53.0
+requests==2.34.2
+pypdf==6.13.1
+python-multipart==0.0.32
+PyMuPDF>=1.25.0
+pillow>=11.0.0
+fastembed>=0.10.0
+faster-whisper>=1.2.0
+piper-tts>=1.9.0
+av>=14.0.0
+numpy>=2.1.0

@@ -1,0 +1,4 @@
+__pycache__/
+.venv/
+pipeline/studio_records/
+pipeline/models/
